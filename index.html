@@ -1,0 +1,996 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+    <title>Welcome 2027! - Firecracker Celebration</title>
+    <!-- Tailwind CSS for modern responsive styling -->
+    <script src="https://cdn.tailwindcss.com/3.4.17"></script>
+    <!-- Google Fonts: Inter & Outfit for sleek festive typography -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Cormorant+Garamond:ital,wght@1,600&family=Outfit:wght@600;700;800;900&display=swap" rel="stylesheet">
+    <style>
+        /* Custom styling for deep midnight sky, animations, and glassmorphism */
+        body {
+            font-family: 'Inter', sans-serif;
+            margin: 0;
+            padding: 0;
+            overflow: hidden;
+            background: radial-gradient(ellipse at bottom, #161b33 0%, #0b0e1f 50%, #04050c 100%);
+            color: #ffffff;
+            touch-action: manipulation;
+            user-select: none;
+            -webkit-user-select: none;
+        }
+
+        h1, h2, .font-display {
+            font-family: 'Outfit', sans-serif;
+        }
+
+        #fireworksCanvas {
+            position: fixed;
+            inset: 0;
+            width: 100%;
+            height: 100%;
+            z-index: 1;
+            display: block;
+            cursor: crosshair;
+        }
+
+        /* Screen Shake Animation for Big Boom */
+        @keyframes screenShake {
+            0% { transform: translate(0, 0) rotate(0deg); }
+            15% { transform: translate(-8px, 6px) rotate(-0.8deg); }
+            30% { transform: translate(8px, -6px) rotate(0.8deg); }
+            45% { transform: translate(-6px, -4px) rotate(-0.5deg); }
+            60% { transform: translate(6px, 4px) rotate(0.5deg); }
+            75% { transform: translate(-3px, 2px) rotate(0deg); }
+            100% { transform: translate(0, 0) rotate(0deg); }
+        }
+
+        .shake-active {
+            animation: screenShake 0.45s cubic-bezier(0.36, 0.07, 0.19, 0.97) both;
+        }
+
+        /* Glassmorphism panel */
+        .glass-panel {
+            background: rgba(17, 24, 48, 0.62);
+            backdrop-filter: blur(14px);
+            -webkit-backdrop-filter: blur(14px);
+            border: 1px solid rgba(255, 255, 255, 0.14);
+            box-shadow: 0 8px 32px rgba(0, 0, 0, 0.45);
+        }
+
+        .glass-card-gold {
+            background: linear-gradient(145deg, rgba(24, 28, 56, 0.88), rgba(12, 14, 30, 0.92));
+            backdrop-filter: blur(20px);
+            -webkit-backdrop-filter: blur(20px);
+            border: 1px solid rgba(251, 191, 36, 0.45);
+            box-shadow: 0 0 50px rgba(251, 191, 36, 0.2), 0 20px 60px rgba(0, 0, 0, 0.7);
+        }
+
+        /* Glowing gold text gradient */
+        .gold-gradient-text {
+            background: linear-gradient(90deg, #fde047, #f59e0b, #fef08a, #f97316);
+            background-size: 200% auto;
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            animation: shimmerText 4s linear infinite;
+        }
+
+        @keyframes shimmerText {
+            0% { background-position: 0% center; }
+            100% { background-position: 200% center; }
+        }
+
+        /* Button hover & press bubble effect */
+        .cracker-btn {
+            transition: transform 0.15s cubic-bezier(0.34, 1.56, 0.64, 1), box-shadow 0.2s ease, border-color 0.2s ease;
+        }
+
+        .cracker-btn:hover {
+            transform: translateY(-4px) scale(1.03);
+        }
+
+        .cracker-btn:active {
+            transform: translateY(1px) scale(0.95);
+        }
+
+        /* Progress bar glowing shimmer */
+        .progress-glow {
+            background: linear-gradient(90deg, #f59e0b, #ec4899, #a855f7, #fde047);
+            background-size: 200% 100%;
+            animation: shimmerBar 3s linear infinite;
+            box-shadow: 0 0 12px rgba(251, 191, 36, 0.6);
+        }
+
+        @keyframes shimmerBar {
+            0% { background-position: 0% 50%; }
+            100% { background-position: 200% 50%; }
+        }
+
+        /* Modal Entrance */
+        @keyframes popIn {
+            0% { opacity: 0; transform: scale(0.85) translateY(20px); }
+            100% { opacity: 1; transform: scale(1) translateY(0); }
+        }
+
+        .modal-pop {
+            animation: popIn 0.45s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+        }
+
+        /* White flash overlay for Big Boom */
+        #flashOverlay {
+            position: fixed;
+            inset: 0;
+            background: radial-gradient(circle, rgba(255,255,255,0.95) 0%, rgba(255,215,130,0.45) 55%, rgba(0,0,0,0) 100%);
+            opacity: 0;
+            pointer-events: none;
+            z-index: 15;
+            transition: opacity 0.25s ease-out;
+        }
+        #wishCard { --a:#fbbf24; --b:#f472b6; border:3px solid transparent;
+            background:linear-gradient(160deg,#1a1f42,#0a0c1c) padding-box, conic-gradient(from var(--spin),var(--a),var(--b),#fff6,var(--a)) border-box;
+            box-shadow:0 0 60px color-mix(in srgb,var(--a) 45%,transparent); animation:popIn .5s both, spin 5s linear infinite; max-height:92vh; overflow-y:auto; }
+        @property --spin { syntax:'<angle>'; initial-value:0deg; inherits:false; }
+        @keyframes spin { to { --spin:360deg; } }
+        #wishCard.grand { border-width:6px; }
+        #wishEmoji { width:6.5rem; height:6.5rem; margin:0 auto 1rem; border-radius:50%; display:grid; place-items:center; font-size:3rem;
+            background:radial-gradient(circle,color-mix(in srgb,var(--a) 55%,transparent),transparent 70%); }
+        #wishTitle { color:var(--a); }
+        #wishMessage { font-family:'Cormorant Garamond',serif; font-style:italic; font-size:clamp(1.4rem,5vw,1.9rem); line-height:1.35; }
+        @media (prefers-reduced-motion:reduce){ #wishCard{animation:none} }
+        header { padding-top: calc(1rem + env(safe-area-inset-top, 0px)) !important; }
+        nav { padding-bottom: calc(.75rem + env(safe-area-inset-bottom, 0px)) !important; }
+    </style>
+</head>
+<body class="relative w-screen h-screen overflow-hidden">
+
+    <!-- Fullscreen Interactive Canvas -->
+    <canvas id="fireworksCanvas"></canvas>
+
+    <!-- Screen Flash Overlay (for Atomic Bomb / Big Boom) -->
+    <div id="flashOverlay"></div>
+
+    <!-- Top Header & Controls -->
+    <header class="relative z-20 w-full px-4 pt-4 sm:px-6 sm:pt-5 flex flex-col items-center pointer-events-none">
+        
+        <!-- Top Action Row: Replay Message Badge (hidden until 10 reached) & Sound Toggle -->
+        <div class="w-full max-w-5xl flex items-center justify-between mb-1 sm:mb-2">
+            <!-- Replay Message Badge -->
+            <div class="pointer-events-auto">
+                <button id="replayMsgBtn" class="hidden glass-panel hover:bg-amber-500/20 border-amber-400/40 text-amber-200 text-xs sm:text-sm font-semibold px-3 py-2 rounded-full flex items-center gap-1.5 transition-all cursor-pointer shadow-lg">
+                    <span>💌</span>
+                    <span class="hidden sm:inline">Previous Message</span>
+                    <span class="sm:hidden">Previous</span>
+                </button>
+            </div>
+
+            <!-- Restart becomes available after 110 bursts -->
+            <button id="restartBtn" class="hidden pointer-events-auto glass-panel hover:bg-emerald-500/20 border-emerald-300/40 text-emerald-100 px-3 py-2 rounded-full text-xs sm:text-sm font-bold transition-all cursor-pointer">↻ Restart</button>
+
+            <!-- Sound Mute/Unmute Toggle -->
+            <button id="soundToggleBtn" aria-label="Toggle Sound" class="pointer-events-auto glass-panel hover:bg-white/10 text-white px-3.5 py-2 rounded-full flex items-center gap-2 text-xs sm:text-sm font-medium transition-all cursor-pointer shadow-lg">
+                <span id="soundIcon" class="text-base">🔊</span>
+                <span id="soundLabel" class="hidden sm:inline">Sound On</span>
+            </button>
+        </div>
+
+        <!-- Title & Subtitle -->
+        <div class="text-center -mt-4 sm:-mt-8">
+            <h1 class="text-3xl sm:text-5xl md:text-6xl font-extrabold tracking-tight gold-gradient-text drop-shadow-lg">
+                Welcome 2027!
+            </h1>
+            <p class="text-xs sm:text-sm md:text-base text-slate-300/90 mt-1 font-medium drop-shadow">
+                Click any firecracker below to burst it on the screen
+            </p>
+        </div>
+
+        <!-- Live Counter Pill & Progress Bar -->
+        <div class="mt-3 sm:mt-4 glass-panel px-4 py-2.5 sm:px-5 sm:py-3 rounded-2xl w-full max-w-xs sm:max-w-sm pointer-events-auto">
+            <div class="flex items-center justify-between text-xs sm:text-sm font-semibold mb-1.5">
+                <span class="text-slate-200 flex items-center gap-1.5">
+                    <span>🧨</span> Crackers Burst
+                </span>
+                <span id="counterText" class="text-amber-300 font-display text-sm sm:text-base tracking-wide">
+                    0 / 110
+                </span>
+            </div>
+            <div class="w-full h-2.5 bg-slate-800/90 rounded-full overflow-hidden border border-white/10">
+                <div id="progressBar" class="h-full w-0 rounded-full progress-glow transition-all duration-300 ease-out"></div>
+            </div>
+        </div>
+    </header>
+
+    <!-- Bottom Firecracker Buttons Panel -->
+    <nav class="fixed bottom-0 left-0 right-0 z-20 p-3 sm:p-5 flex justify-center pointer-events-none">
+        <div class="glass-panel rounded-3xl p-2.5 sm:p-3.5 w-full max-w-4xl pointer-events-auto">
+            <div class="grid grid-cols-4 sm:grid-cols-6 gap-1.5 sm:gap-2.5">
+                <button data-cracker="boom" class="cracker-btn group flex flex-col items-center justify-center p-2 rounded-2xl bg-gradient-to-br from-orange-500/30 via-red-700/30 to-rose-950/50 border border-orange-300/50 hover:border-orange-200 hover:shadow-[0_0_35px_rgba(249,115,22,0.55)] cursor-pointer">
+                    <span class="text-2xl sm:text-3xl group-hover:scale-125 transition-transform">💥</span>
+                    <span class="text-[10px] sm:text-xs font-extrabold text-orange-100 text-center">MEGA BIG BOOM</span>
+                </button>
+                <button data-cracker="multishot" class="cracker-btn group flex flex-col items-center justify-center p-2 rounded-2xl bg-gradient-to-br from-violet-500/30 via-fuchsia-700/30 to-purple-950/50 border border-purple-300/50 hover:border-purple-200 hover:shadow-[0_0_35px_rgba(168,85,247,0.55)] cursor-pointer">
+                    <span class="text-2xl sm:text-3xl group-hover:scale-125 transition-transform">🎆</span>
+                    <span class="text-[10px] sm:text-xs font-extrabold text-purple-100">SKYSHOT BLAST</span>
+                </button>
+                <button data-cracker="grand" class="cracker-btn group flex flex-col items-center justify-center p-2 rounded-2xl bg-gradient-to-br from-cyan-500/30 via-blue-700/30 to-indigo-950/50 border border-cyan-300/50 hover:border-cyan-200 hover:shadow-[0_0_35px_rgba(34,211,238,0.55)] cursor-pointer">
+                    <span class="text-2xl sm:text-3xl group-hover:scale-125 transition-transform">🌌</span>
+                    <span class="text-[10px] sm:text-xs font-extrabold text-cyan-100">GRAND SKY SHOW</span>
+                </button>
+                <button data-cracker="rocket" class="cracker-btn group flex flex-col items-center justify-center p-2 rounded-2xl bg-white/5 border cursor-pointer" style="border-color:#38bdf888;box-shadow:inset 0 -14px 24px #38bdf833">
+                    <span class="text-2xl sm:text-3xl group-hover:scale-125 transition-transform">🚀</span>
+                    <span class="text-[10px] sm:text-xs font-bold text-slate-100">Rocket</span>
+                </button>
+                <button data-cracker="anar" class="cracker-btn group flex flex-col items-center justify-center p-2 rounded-2xl bg-white/5 border cursor-pointer" style="border-color:#fbbf2488;box-shadow:inset 0 -14px 24px #fbbf2433">
+                    <span class="text-2xl sm:text-3xl group-hover:scale-125 transition-transform">⛲</span>
+                    <span class="text-[10px] sm:text-xs font-bold text-slate-100">Anar</span>
+                </button>
+                <button data-cracker="chakri" class="cracker-btn group flex flex-col items-center justify-center p-2 rounded-2xl bg-white/5 border cursor-pointer" style="border-color:#34d39988;box-shadow:inset 0 -14px 24px #34d39933">
+                    <span class="text-2xl sm:text-3xl group-hover:scale-125 transition-transform">🌀</span>
+                    <span class="text-[10px] sm:text-xs font-bold text-slate-100">Chakri</span>
+                </button>
+                <button data-cracker="sparkler" class="cracker-btn group flex flex-col items-center justify-center p-2 rounded-2xl bg-white/5 border cursor-pointer" style="border-color:#fde04788;box-shadow:inset 0 -14px 24px #fde04733">
+                    <span class="text-2xl sm:text-3xl group-hover:scale-125 transition-transform">✨</span>
+                    <span class="text-[10px] sm:text-xs font-bold text-slate-100">Phuljhadi</span>
+                </button>
+                <button data-cracker="heart" class="cracker-btn group flex flex-col items-center justify-center p-2 rounded-2xl bg-white/5 border cursor-pointer" style="border-color:#fb718588;box-shadow:inset 0 -14px 24px #fb718533">
+                    <span class="text-2xl sm:text-3xl group-hover:scale-125 transition-transform">💖</span>
+                    <span class="text-[10px] sm:text-xs font-bold text-slate-100">Heart Burst</span>
+                </button>
+                <button data-cracker="ring" class="cracker-btn group flex flex-col items-center justify-center p-2 rounded-2xl bg-white/5 border cursor-pointer" style="border-color:#a78bfa88;box-shadow:inset 0 -14px 24px #a78bfa33">
+                    <span class="text-2xl sm:text-3xl group-hover:scale-125 transition-transform">💫</span>
+                    <span class="text-[10px] sm:text-xs font-bold text-slate-100">Ring of Light</span>
+                </button>
+                <button data-cracker="willow" class="cracker-btn group flex flex-col items-center justify-center p-2 rounded-2xl bg-white/5 border cursor-pointer" style="border-color:#f59e0b88;box-shadow:inset 0 -14px 24px #f59e0b33">
+                    <span class="text-2xl sm:text-3xl group-hover:scale-125 transition-transform">🌿</span>
+                    <span class="text-[10px] sm:text-xs font-bold text-slate-100">Golden Willow</span>
+                </button>
+                <button data-cracker="rainbow" class="cracker-btn group flex flex-col items-center justify-center p-2 rounded-2xl bg-white/5 border cursor-pointer" style="border-color:#f472b688;box-shadow:inset 0 -14px 24px #f472b633">
+                    <span class="text-2xl sm:text-3xl group-hover:scale-125 transition-transform">🌈</span>
+                    <span class="text-[10px] sm:text-xs font-bold text-slate-100">Rainbow Rain</span>
+                </button>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Wish popup: shown every 7th cracker and at grand milestones -->
+    <div id="celebrationModal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-black/60 backdrop-blur-sm">
+        <div id="wishCard" class="rounded-[2rem] p-6 sm:p-10 max-w-xl w-full text-center">
+            <div id="wishEmoji">💌</div>
+            <h2 id="wishTitle" class="text-2xl sm:text-4xl font-extrabold mb-3 leading-tight"></h2>
+            <p id="wishMessage" class="text-slate-50 mb-4 max-w-md mx-auto"></p>
+            <p id="wishNumber" class="text-slate-400 text-sm mb-6"></p>
+            <div class="flex flex-col sm:flex-row gap-3 justify-center">
+                <button id="previousWishInModalBtn" class="px-5 py-3 rounded-full font-bold text-sm text-amber-100 bg-white/10 border border-amber-300/30 hover:bg-white/20 transition-all cursor-pointer">← Previous Message</button>
+                <button id="keepBurstingBtn" class="px-6 py-3 rounded-full font-bold text-sm sm:text-base text-slate-950 bg-gradient-to-r from-amber-300 via-yellow-400 to-orange-400 hover:brightness-110 shadow-[0_0_25px_rgba(251,191,36,0.5)] transition-all transform hover:scale-105 active:scale-95 cursor-pointer">Keep Bursting Crackers 🎆</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        /**
+         * =====================================================================
+         * 1. WEB AUDIO API SYNTHESIZER (No external audio files required)
+         * =====================================================================
+         */
+        class SoundEngine {
+            constructor() {
+                this.ctx = null;
+                this.muted = false;
+            }
+
+            init() {
+                if (!this.ctx) {
+                    const AudioContext = window.AudioContext || window.webkitAudioContext;
+                    if (AudioContext) {
+                        this.ctx = new AudioContext();
+                    }
+                }
+                if (this.ctx && this.ctx.state === 'suspended') {
+                    this.ctx.resume();
+                }
+            }
+
+            toggleMute() {
+                this.muted = !this.muted;
+                return this.muted;
+            }
+
+            createNoiseBuffer(duration = 1) {
+                const sampleRate = this.ctx.sampleRate;
+                const length = sampleRate * duration;
+                const buffer = this.ctx.createBuffer(1, length, sampleRate);
+                const data = buffer.getChannelData(0);
+                for (let i = 0; i < length; i++) {
+                    data[i] = Math.random() * 2 - 1;
+                }
+                return buffer;
+            }
+
+            playWhistle() {
+                if (this.muted) return;
+                this.init();
+                if (!this.ctx) return;
+
+                const now = this.ctx.currentTime;
+                const osc = this.ctx.createOscillator();
+                const gain = this.ctx.createGain();
+                osc.type = 'sine';
+                osc.frequency.setValueAtTime(520, now);
+                osc.frequency.exponentialRampToValueAtTime(1650, now + 0.45);
+
+                gain.gain.setValueAtTime(0.01, now);
+                gain.gain.linearRampToValueAtTime(0.06, now + 0.1);
+                gain.gain.exponentialRampToValueAtTime(0.001, now + 0.5);
+
+                osc.connect(gain);
+                gain.connect(this.ctx.destination);
+                osc.start(now);
+                osc.stop(now + 0.52);
+            }
+
+            playBurst(intensity = 1) {
+                if (this.muted) return;
+                this.init();
+                if (!this.ctx) return;
+
+                const now = this.ctx.currentTime;
+                const duration = 0.65 * intensity;
+
+                // Noise crackle/boom
+                const noise = this.ctx.createBufferSource();
+                noise.buffer = this.createNoiseBuffer(duration);
+
+                const filter = this.ctx.createBiquadFilter();
+                filter.type = 'lowpass';
+                filter.frequency.setValueAtTime(1400 * intensity, now);
+                filter.frequency.exponentialRampToValueAtTime(180, now + duration);
+
+                const gain = this.ctx.createGain();
+                gain.gain.setValueAtTime(0.32 * Math.min(intensity, 1.3), now);
+                gain.gain.exponentialRampToValueAtTime(0.001, now + duration);
+
+                noise.connect(filter);
+                filter.connect(gain);
+                gain.connect(this.ctx.destination);
+                noise.start(now);
+                noise.stop(now + duration);
+
+                // Low thump
+                const osc = this.ctx.createOscillator();
+                const oscGain = this.ctx.createGain();
+                osc.type = 'triangle';
+                osc.frequency.setValueAtTime(120, now);
+                osc.frequency.exponentialRampToValueAtTime(32, now + 0.25 * intensity);
+
+                oscGain.gain.setValueAtTime(0.28 * intensity, now);
+                oscGain.gain.exponentialRampToValueAtTime(0.001, now + 0.28 * intensity);
+
+                osc.connect(oscGain);
+                oscGain.connect(this.ctx.destination);
+                osc.start(now);
+                osc.stop(now + 0.3 * intensity);
+            }
+
+            playFizz(duration = 1.6) {
+                if (this.muted) return;
+                this.init();
+                if (!this.ctx) return;
+
+                const now = this.ctx.currentTime;
+                const noise = this.ctx.createBufferSource();
+                noise.buffer = this.createNoiseBuffer(duration);
+
+                const filter = this.ctx.createBiquadFilter();
+                filter.type = 'bandpass';
+                filter.frequency.setValueAtTime(3200, now);
+                filter.Q.setValueAtTime(0.9, now);
+
+                const gain = this.ctx.createGain();
+                gain.gain.setValueAtTime(0.001, now);
+                gain.gain.linearRampToValueAtTime(0.09, now + 0.15);
+                gain.gain.linearRampToValueAtTime(0.07, now + duration * 0.7);
+                gain.gain.exponentialRampToValueAtTime(0.001, now + duration);
+
+                noise.connect(filter);
+                filter.connect(gain);
+                gain.connect(this.ctx.destination);
+                noise.start(now);
+                noise.stop(now + duration);
+            }
+
+            playCrackle() {
+                if (this.muted) return;
+                this.init();
+                if (!this.ctx) return;
+
+                const now = this.ctx.currentTime;
+                for (let i = 0; i < 6; i++) {
+                    const offset = Math.random() * 0.5;
+                    const osc = this.ctx.createOscillator();
+                    const gain = this.ctx.createGain();
+                    osc.type = 'square';
+                    osc.frequency.setValueAtTime(1800 + Math.random() * 2000, now + offset);
+                    gain.gain.setValueAtTime(0.04, now + offset);
+                    gain.gain.exponentialRampToValueAtTime(0.001, now + offset + 0.04);
+                    osc.connect(gain);
+                    gain.connect(this.ctx.destination);
+                    osc.start(now + offset);
+                    osc.stop(now + offset + 0.045);
+                }
+            }
+        }
+
+        const sound = new SoundEngine();
+
+        /**
+         * =====================================================================
+         * 2. CANVAS SETUP & BACKGROUND TWINKLING STARS
+         * =====================================================================
+         */
+        const canvas = document.getElementById('fireworksCanvas');
+        const ctx = canvas.getContext('2d');
+
+        let width = window.innerWidth;
+        let height = window.innerHeight;
+
+        const stars = [];
+        const particles = [];
+        const rockets = [];
+        const shockwaves = [];
+        const emitters = []; // For Anar (fountain) & Chakri (spinner)
+
+        function initStars() {
+            stars.length = 0;
+            const count = Math.floor((width * height) / 9000);
+            for (let i = 0; i < count; i++) {
+                stars.push({
+                    x: Math.random() * width,
+                    y: Math.random() * height * 0.85,
+                    radius: Math.random() * 1.6 + 0.4,
+                    alpha: Math.random(),
+                    speed: Math.random() * 0.015 + 0.005,
+                    dir: Math.random() > 0.5 ? 1 : -1
+                });
+            }
+        }
+
+        function resizeCanvas() {
+            width = window.innerWidth;
+            height = window.innerHeight;
+            canvas.width = width;
+            canvas.height = height;
+            initStars();
+        }
+
+        window.addEventListener('resize', resizeCanvas);
+        resizeCanvas();
+
+        /**
+         * =====================================================================
+         * 3. PARTICLE, ROCKET & EFFECT HELPERS
+         * =====================================================================
+         */
+        const PALETTES = [
+            ['#fde047', '#f59e0b', '#fb923c', '#ffffff'],
+            ['#f43f5e', '#fb7185', '#fde047', '#ffffff'],
+            ['#22d3ee', '#38bdf8', '#818cf8', '#ffffff'],
+            ['#a855f7', '#e879f9', '#f472b6', '#fde047'],
+            ['#34d399', '#a3e635', '#fef08a', '#ffffff']
+        ];
+
+        function randomColor(palette) {
+            const p = palette || PALETTES[Math.floor(Math.random() * PALETTES.length)];
+            return p[Math.floor(Math.random() * p.length)];
+        }
+
+        function createBurst(x, y, count = 80, speedMax = 7, palette = null, twinkle = false) {
+            const p = palette || PALETTES[Math.floor(Math.random() * PALETTES.length)];
+            for (let i = 0; i < count; i++) {
+                const angle = Math.random() * Math.PI * 2;
+                const speed = Math.random() * speedMax + 0.8;
+                particles.push({
+                    x,
+                    y,
+                    vx: Math.cos(angle) * speed,
+                    vy: Math.sin(angle) * speed,
+                    color: randomColor(p),
+                    size: Math.random() * 2.8 + 1.2,
+                    alpha: 1,
+                    decay: Math.random() * 0.014 + 0.01,
+                    gravity: 0.08,
+                    drag: 0.96,
+                    twinkle
+                });
+            }
+        }
+
+        /**
+         * =====================================================================
+         * 4. SIX DISTINCT FIRECRACKER EFFECTS
+         * =====================================================================
+         */
+
+        // 1. 🚀 Rocket (Skyrocket)
+        function launchRocket(startX = null, targetY = null) {
+            const x = startX !== null ? startX : width * (0.2 + Math.random() * 0.6);
+            const destY = targetY !== null ? targetY : height * (0.14 + Math.random() * 0.25);
+            sound.playWhistle();
+
+            rockets.push({
+                x,
+                y: height - 70,
+                vx: (Math.random() - 0.5) * 1.4,
+                vy: -Math.sqrt(Math.max(100, (height - destY) * 0.22)) - 6,
+                targetY: destY,
+                color: randomColor(),
+                trail: []
+            });
+        }
+
+        // 2. 🎇 Flower Pot (Anar)
+        function launchAnar() {
+            sound.playFizz(2.1);
+            emitters.push({
+                type: 'anar',
+                x: width * 0.5 + (Math.random() - 0.5) * 80,
+                y: height - 115,
+                life: 110, // frames
+                maxLife: 110
+            });
+        }
+
+        // 3. 🌀 Ground Spinner (Chakri)
+        function launchChakri() {
+            sound.playFizz(1.9);
+            emitters.push({
+                type: 'chakri',
+                x: width * 0.5 + (Math.random() - 0.5) * 100,
+                y: height * 0.66,
+                angle: 0,
+                life: 100,
+                maxLife: 100,
+                palette: PALETTES[Math.floor(Math.random() * PALETTES.length)]
+            });
+        }
+
+        // 4. ✨ Sparkler Burst (Phuljhadi)
+        function launchSparkler() {
+            sound.playCrackle();
+            const clusters = 5;
+            for (let c = 0; c < clusters; c++) {
+                setTimeout(() => {
+                    const cx = width * (0.15 + Math.random() * 0.7);
+                    const cy = height * (0.18 + Math.random() * 0.45);
+                    createBurst(cx, cy, 38, 4.5, ['#ffffff', '#fef08a', '#fde047', '#fed7aa'], true);
+                    sound.playCrackle();
+                }, c * 110);
+            }
+        }
+
+        // 5. 💥 Big Boom (Atomic Bomb)
+        function launchBigBoom() {
+            const cx = width * 0.5;
+            const cy = height * 0.36;
+            sound.playBurst(1.45);
+
+            // Screen shake
+            document.body.classList.remove('shake-active');
+            void document.body.offsetWidth; // trigger reflow
+            document.body.classList.add('shake-active');
+
+            // Flash overlay
+            const flash = document.getElementById('flashOverlay');
+            flash.style.opacity = '0.85';
+            setTimeout(() => {
+                flash.style.opacity = '0';
+            }, 90);
+
+            // Multi-ring shockwaves
+            shockwaves.push(
+                { x: cx, y: cy, radius: 10, maxRadius: Math.min(width, height) * 0.45, alpha: 0.95, color: '#fde047', lineWidth: 6 },
+                { x: cx, y: cy, radius: 5, maxRadius: Math.min(width, height) * 0.32, alpha: 0.85, color: '#fb923c', lineWidth: 4 }
+            );
+
+            // Massive explosion particles
+            createBurst(cx, cy, 140, 12, ['#fde047', '#f97316', '#ef4444', '#ffffff'], true);
+        }
+
+        // 6. 🎆 Multi-Shot Skybox (5 rapid-fire rockets)
+        function launchMultiShot() {
+            for (let i = 0; i < 5; i++) {
+                setTimeout(() => {
+                    const rx = width * (0.15 + (i * 0.175) + (Math.random() - 0.5) * 0.05);
+                    const ry = height * (0.16 + Math.random() * 0.22);
+                    launchRocket(rx, ry);
+                }, i * 190);
+            }
+        }
+
+        // Heart, ring, willow and rainbow effects
+        function launchShape(type) {
+            sound.playBurst(0.9);
+            const cx = width * (0.3 + Math.random() * 0.4), cy = height * (0.25 + Math.random() * 0.2);
+            const colors = ['#f43f5e', '#fb923c', '#fde047', '#34d399', '#38bdf8', '#a855f7'];
+            for (let i = 0; i < 120; i++) {
+                const t = (i / 120) * Math.PI * 2;
+                let x = cx, y = cy, vx = Math.cos(t) * 6, vy = Math.sin(t) * 6, color = '#c4b5fd', gravity = 0.03, decay = 0.012;
+                if (type === 'heart') {
+                    vx = 16 * Math.sin(t) ** 3 * 0.38;
+                    vy = -(13 * Math.cos(t) - 5 * Math.cos(2 * t) - 2 * Math.cos(3 * t) - Math.cos(4 * t)) * 0.38;
+                    color = '#fb7185';
+                } else if (type === 'willow') {
+                    const sp = Math.random() * 6 + 1;
+                    vx = Math.cos(t) * sp; vy = Math.sin(t) * sp - 2; color = '#fbbf24'; gravity = 0.11; decay = 0.007;
+                } else if (type === 'rainbow') {
+                    x = Math.random() * width; y = Math.random() * height * 0.3; vx = 0; vy = Math.random() * 3; color = colors[i % 6]; gravity = 0.07;
+                }
+                particles.push({ x, y, vx, vy, color, size: 2.4, alpha: 1, decay, gravity, drag: 0.965, twinkle: type === 'willow' });
+            }
+        }
+
+        // Trigger Grand Finale for 110-Burst Celebration
+        function triggerFinale() {
+            launchMultiShot();
+            setTimeout(() => launchBigBoom(), 450);
+            setTimeout(() => launchSparkler(), 700);
+            setTimeout(() => launchMultiShot(), 1100);
+            setTimeout(() => launchAnar(), 1300);
+        }
+
+        /**
+         * =====================================================================
+         * 5. STATE, COUNTER & 110-BURST CELEBRATION LOGIC
+         * =====================================================================
+         */
+
+        /**
+         * 5. WISHES, COUNTER & GRAND MILESTONES
+         */
+        const WISHES = ["May 2027 bring you fresh beginnings, bright opportunities, and countless reasons to smile.", "May every day of this year move you one step closer to your dreams.", "Wishing you good health, peaceful days, and a heart full of happiness.", "May your hard work turn into achievements you are proud of.", "May kindness find its way back to you in beautiful ways.", "May your home be filled with laughter, warmth, and togetherness.", "May you discover new strengths and surprise yourself with what you can achieve.", "May every challenge teach you something valuable and make you stronger.", "May success follow your effort and happiness follow your success.", "May this year open doors you once thought were out of reach.", "May your friendships grow stronger and your memories become sweeter.", "May you always find courage when the road feels difficult.", "May little moments bring you the biggest happiness.", "May your plans become progress and your hopes become reality.", "May you have the confidence to begin and the patience to continue.", "May every sunrise bring renewed energy and fresh hope.", "May you meet people who inspire you and support your journey.", "May your worries become lighter and your smiles become brighter.", "May you make time for the people and things that matter most.", "May 2027 reward your consistency with wonderful results.", "May you keep learning, growing, and becoming your best self.", "May unexpected good news make your day extra special.", "May your kindness make a positive difference wherever you go.", "May you find peace in the present and excitement for the future.", "May every setback become a setup for a stronger comeback.", "May your goals feel possible and your steps feel purposeful.", "May your days be full of positive energy and meaningful moments.", "May you always have a reason to believe in yourself.", "May your family and friends stay safe, healthy, and happy.", "May your talent get noticed and your efforts get appreciated.", "May you enjoy the journey as much as the destination.", "May new experiences add colour and confidence to your life.", "May your patience bring results worth waiting for.", "May you be surrounded by honest people and genuine smiles.", "May your dreams stay big and your determination stay bigger.", "May each month bring progress you can celebrate.", "May you find the right opportunities at the right time.", "May your heart stay hopeful, even on uncertain days.", "May your work bring purpose, growth, and satisfaction.", "May you create memories that make you smile for years.", "May you have the courage to try something new.", "May every good deed return to you multiplied.", "May your future be brighter than your best expectations.", "May you stay focused on what matters and let go of what doesn't.", "May your efforts today become your success stories tomorrow.", "May laughter be frequent and stress be short-lived.", "May you find inspiration in ordinary everyday moments.", "May your confidence grow with every small win.", "May your 2027 be filled with progress, prosperity, and peace.", "May this special milestone remind you how much joy you deserve.", "May you rise above every obstacle with courage and grace.", "May your next chapter be full of exciting possibilities.", "May you always feel proud of how far you have come.", "May your life be rich in love, purpose, and beautiful surprises.", "May you achieve something this year that once felt impossible.", "May your brightest ideas turn into your greatest achievements.", "May every door that opens lead to something wonderful.", "May you have strength for the hard days and gratitude for the good ones.", "May your dreams find the right path and your efforts find success.", "May every step forward bring you closer to a life you love.", "May your home always be a place of comfort and joy.", "May your friendships be loyal, uplifting, and full of laughter.", "May you find balance between ambition, rest, and happiness.", "May this year bring meaningful growth in every part of your life.", "May your courage be stronger than your doubts.", "May you celebrate progress, not just perfection.", "May good health, good people, and good opportunities surround you.", "May you turn your ideas into action and action into achievement.", "May the coming days surprise you with wonderful blessings.", "May you never run out of hope, curiosity, or reasons to smile.", "May your hard times be temporary and your happy memories lasting.", "May your future be guided by wisdom and filled with joy.", "May you have the freedom to dream and the strength to build.", "May every kind word you share brighten someone's day.", "May your goals become clearer and your confidence become stronger.", "May you welcome change with an open mind and a brave heart.", "May 2027 bring you new skills, new connections, and new victories.", "May you always find light, even when the path is unclear.", "May your dedication create opportunities beyond your imagination.", "May your days be productive, your nights restful, and your heart content.", "May you make choices that bring lasting peace and happiness.", "May your smile inspire someone else to smile today.", "May your achievements be meaningful and your success be shared.", "May you keep moving forward, one brave step at a time.", "May this year be kinder, calmer, and more rewarding than the last.", "May you find beauty in the little things and strength in yourself.", "May your best moments still be ahead of you.", "May every new beginning bring fresh hope and excitement.", "May you be proud of your progress and excited for what's next.", "May your kindness, talent, and hard work shine brightly.", "May your days be filled with laughter and your plans with possibility.", "May you always have people who cheer for your success.", "May your determination carry you through every challenge.", "May you build a future that feels true to your dreams.", "May good things arrive when you need them most.", "May your year be full of learning, love, and memorable adventures.", "May you find reasons to be grateful every single day.", "May your goals grow closer with every focused effort.", "May happiness meet you in both big wins and small moments.", "May your 2027 story be one of courage, growth, and joy.", "May you finish this year stronger, wiser, and happier than you began.", "May every dream you work for move closer to becoming real.", "May the final fireworks of this celebration mark the beginning of your best year yet."].slice(0, 100);
+
+        const STARTS = ["May your mornings","May your dreams","May your home","May your friendships","May your hard work","May your heart","May your journeys","May your studies and work","May your family","May your courage","May your ideas","May your weekends","May your health","May your smile","May your savings","May your evenings"];
+        const ENDS = ["bring you fresh joy in 2027.","grow stronger with every month.","open doors you never expected.","shine brighter than tonight’s sky.","be full of happy surprises.","carry you closer to what you love.","give you plenty of reasons to celebrate.","stay warm, bright and hopeful.","turn into stories you love to tell.","bloom in the most beautiful way.","lead you to peaceful, proud moments.","be blessed with luck and laughter.","light up everyone around you.","reward your patience generously.","feel lighter and happier all year.","sparkle from January to December."];
+        const shuffle = list => { for (let i = list.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [list[i], list[j]] = [list[j], list[i]]; } return list; };
+        const newDeck = () => shuffle([...new Set([...WISHES, ...STARTS.flatMap(a => ENDS.map(b => `${a} ${b}`))])]).slice(0, 97);
+        let deck = newDeck();
+        let round = 0;
+        let wishTimer = null;
+
+        let crackerCount = 0;
+        const TARGET_COUNT = 110;
+        let wishHistory = [];
+        let currentWishHistoryIndex = -1;
+        let regularWishIndex = 0;
+
+        const counterText = document.getElementById('counterText');
+        const progressBar = document.getElementById('progressBar');
+        const celebrationModal = document.getElementById('celebrationModal');
+        const replayMsgBtn = document.getElementById('replayMsgBtn');
+        const keepBurstingBtn = document.getElementById('keepBurstingBtn');
+        const previousWishInModalBtn = document.getElementById('previousWishInModalBtn');
+        const soundToggleBtn = document.getElementById('soundToggleBtn');
+        const restartBtn = document.getElementById('restartBtn');
+        const soundIcon = document.getElementById('soundIcon');
+        const soundLabel = document.getElementById('soundLabel');
+        const wishEmoji = document.getElementById('wishEmoji');
+        const wishNumber = document.getElementById('wishNumber');
+        const wishTitle = document.getElementById('wishTitle');
+        const wishMessage = document.getElementById('wishMessage');
+
+        const GRAND_WISHES = {
+            10: { emoji: '🌟', title: 'Your First Grand Wish!', message: 'A special wish from Dev: May 2027 open the doors to your biggest dreams. May courage guide you, success find you, and happiness stay beside you every step of the way!' },
+            50: { emoji: '👑', title: 'The Golden Grand Wish!', message: 'Halfway to 100 celebrations! Dev wishes you a life overflowing with good health, genuine love, unforgettable achievements, and opportunities bigger than you imagined. Keep shining!' },
+            100: { emoji: '🎆', title: 'The Ultimate Grand Wish!', message: 'My biggest wish for you, from Dev: May 2027 become a landmark year in your life. May every dream find its direction, every effort bring a reward, and every day give you a reason to smile. Stay blessed, stay fearless, and keep shining. HAPPY NEW YEAR 2027!' },
+            110: { emoji: '👑🎇', title: 'DEV’S LEGENDARY FINAL WISH!', message: '110 bursts, one giant celebration! From Dev: May your 2027 be extraordinary. May success chase your hard work, happiness fill your home, and every new day bring a reason to celebrate. Dream big, stay strong, and make this your year. HAPPY NEW YEAR 2027!' }
+        };
+
+        const ALT_GRAND = {"10": [{"emoji": "🌠", "title": "Your First Grand Wish!", "message": "Ten bursts in! Dev hopes 2027 gives you the courage to begin the thing you keep dreaming about."}, {"emoji": "🪔", "title": "A Grand Spark!", "message": "From Dev: may light find your home, luck find your plans, and joy find you every single day."}], "50": [{"emoji": "🏆", "title": "The Golden Grand Wish!", "message": "Fifty bursts! Dev wishes you strong health, true friends and wins that make your family proud."}, {"emoji": "💎", "title": "Halfway to Glory!", "message": "From Dev: may the second half of every plan be even brighter than the first. Keep going!"}], "100": [{"emoji": "🎇", "title": "The Ultimate Grand Wish!", "message": "One hundred bursts! Dev wishes you a 2027 where effort pays off and happiness stays. HAPPY NEW YEAR!"}, {"emoji": "🌌", "title": "The Sky Is Yours!", "message": "From Dev: may you reach higher than ever and always have people cheering for you. HAPPY NEW YEAR 2027!"}], "110": [{"emoji": "👑", "title": "DEV’S LEGENDARY FINAL WISH!", "message": "Every cracker burst! From Dev: may your whole year glow like this sky. HAPPY NEW YEAR 2027!"}, {"emoji": "🎉", "title": "THE FINAL CELEBRATION!", "message": "You did all 110! Dev wishes you health, success and endless reasons to smile in 2027."}]};
+        let grandPick = {};
+
+        function showCelebrationModal() {
+            celebrationModal.classList.remove('hidden');
+            celebrationModal.classList.add('flex');
+        }
+
+        function hideCelebrationModal() {
+            celebrationModal.classList.add('hidden');
+            celebrationModal.classList.remove('flex');
+        }
+
+        function renderWish(wish, historyIndex) {
+            currentWishHistoryIndex = historyIndex;
+            wishEmoji.textContent = wish.emoji || '💌';
+            const card = document.getElementById('wishCard');
+            card.style.setProperty('--a', wish.theme[0]);
+            card.style.setProperty('--b', wish.theme[1]);
+            card.classList.toggle('grand', !!wish.grand);
+            wishNumber.textContent = wish.label || 'A wish from Dev';
+            wishTitle.textContent = wish.title || 'A Little Wish for You';
+            wishMessage.textContent = wish.message;
+            previousWishInModalBtn.disabled = historyIndex <= 0;
+            previousWishInModalBtn.classList.toggle('opacity-40', historyIndex <= 0);
+            previousWishInModalBtn.classList.toggle('cursor-not-allowed', historyIndex <= 0);
+            showCelebrationModal();
+        }
+
+        const THEMES = [['#fbbf24','#f472b6'],['#38bdf8','#a78bfa'],['#34d399','#fde047'],['#fb7185','#fb923c'],['#c084fc','#22d3ee']];
+        const ICONS = ['💌','🌸','🪔','🌟','🎁','🦋','🍀','🎈','🌙','💐'];
+        const TITLES = ['A Little Wish for You','Just for You','From My Heart','A Spark of Luck','Your New Year Note'];
+        const pick = list => list[Math.floor(Math.random() * list.length)];
+
+        function showWishForCracker(count) {
+            const grand = GRAND_WISHES[count];
+            let wish;
+            if (grand) {
+                const chosen = round === 0 ? grand : grandPick[count];
+                wish = { ...chosen, grand: true, label: `Grand wish, cracker ${count} of ${TARGET_COUNT}` };
+            } else {
+                regularWishIndex++;
+                wish = { emoji: pick(ICONS), title: pick(TITLES), message: deck[regularWishIndex - 1], label: `Wish from Dev, cracker ${count} of ${TARGET_COUNT}` };
+            }
+            wish.theme = grand ? ['#fde047', '#f97316'] : THEMES[count % THEMES.length];
+            wishHistory.push(wish);
+            const index = wishHistory.length - 1;
+            clearTimeout(wishTimer);
+            wishTimer = setTimeout(() => { wishTimer = null; renderWish(wish, index); }, 900);
+        }
+
+        function incrementCounter() {
+            if (crackerCount >= TARGET_COUNT) return;
+            crackerCount++;
+            counterText.textContent = `${crackerCount} / ${TARGET_COUNT}`;
+            progressBar.style.width = `${(crackerCount / TARGET_COUNT) * 100}%`;
+
+            const isGrand = crackerCount in GRAND_WISHES;
+            // A wish on every cracker up to 100, then the final wish at 110.
+            if (crackerCount <= 100 || isGrand) {
+                if (isGrand) triggerFinale();
+                showWishForCracker(crackerCount);
+            }
+            if (crackerCount === TARGET_COUNT) {
+                replayMsgBtn.classList.remove('hidden');
+                restartBtn.classList.remove('hidden');
+                document.querySelectorAll('.cracker-btn').forEach(btn => btn.classList.add('opacity-50'));
+            }
+        }
+
+        document.querySelectorAll('.cracker-btn').forEach(btn => {
+            btn.addEventListener('click', (e) => {
+                e.stopPropagation();
+                if (crackerCount >= TARGET_COUNT || wishTimer) return;
+                sound.init();
+                const type = btn.getAttribute('data-cracker');
+                switch (type) {
+                    case 'rocket': launchRocket(); break;
+                    case 'anar': launchAnar(); break;
+                    case 'chakri': launchChakri(); break;
+                    case 'sparkler': launchSparkler(); break;
+                    case 'boom': launchBigBoom(); break;
+                    case 'multishot': launchMultiShot(); break;
+                    case 'heart': launchShape('heart'); break;
+                    case 'ring': launchShape('ring'); break;
+                    case 'willow': launchShape('willow'); break;
+                    case 'rainbow': launchShape('rainbow'); break;
+                    case 'grand': triggerFinale(); launchBigBoom(); break;
+                }
+                incrementCounter();
+            });
+        });
+
+        canvas.addEventListener('click', (e) => {
+            if (crackerCount >= TARGET_COUNT || wishTimer) return;
+            sound.init();
+            sound.playBurst(0.65);
+            createBurst(e.clientX, e.clientY, 45, 5.5, null, Math.random() > 0.5);
+            incrementCounter();
+        });
+
+        keepBurstingBtn.addEventListener('click', hideCelebrationModal);
+        restartBtn.addEventListener('click', restartCelebration);
+
+        function restartCelebration() {
+            crackerCount = 0;
+            wishHistory = [];
+            currentWishHistoryIndex = -1;
+            regularWishIndex = 0;
+            clearTimeout(wishTimer);
+            wishTimer = null;
+            round++;
+            deck = newDeck();
+            for (const k in ALT_GRAND) grandPick[k] = pick(ALT_GRAND[k].filter(w => !grandPick[k] || w.title !== grandPick[k].title));
+            counterText.textContent = `0 / ${TARGET_COUNT}`;
+            progressBar.style.width = '0%';
+            replayMsgBtn.classList.add('hidden');
+            restartBtn.classList.add('hidden');
+            document.querySelectorAll('.cracker-btn').forEach(btn => btn.classList.remove('opacity-50'));
+            hideCelebrationModal();
+            launchMultiShot();
+        }
+
+        function showPreviousWish() {
+            if (currentWishHistoryIndex > 0) {
+                renderWish(wishHistory[currentWishHistoryIndex - 1], currentWishHistoryIndex - 1);
+            }
+        }
+
+        replayMsgBtn.addEventListener('click', () => {
+            if (wishHistory.length > 0) {
+                renderWish(wishHistory[wishHistory.length - 1], wishHistory.length - 1);
+            }
+        });
+
+        previousWishInModalBtn.addEventListener('click', showPreviousWish);
+
+        soundToggleBtn.addEventListener('click', () => {
+            const isMuted = sound.toggleMute();
+            soundIcon.textContent = isMuted ? '🔇' : '🔊';
+            soundLabel.textContent = isMuted ? 'Muted' : 'Sound On';
+        });
+
+        /**
+         * =====================================================================
+         * 6. MAIN ANIMATION LOOP
+         * =====================================================================
+         */
+        function animate() {
+            // Subtle motion trail fade on dark background
+            ctx.fillStyle = 'rgba(6, 9, 22, 0.22)';
+            ctx.fillRect(0, 0, width, height);
+
+            // Draw twinkling stars
+            for (let s of stars) {
+                s.alpha += s.speed * s.dir;
+                if (s.alpha >= 1) { s.alpha = 1; s.dir = -1; }
+                if (s.alpha <= 0.15) { s.alpha = 0.15; s.dir = 1; }
+                ctx.beginPath();
+                ctx.arc(s.x, s.y, s.radius, 0, Math.PI * 2);
+                ctx.fillStyle = `rgba(255, 250, 220, ${s.alpha * 0.7})`;
+                ctx.fill();
+            }
+
+            // Update & draw Rockets
+            for (let i = rockets.length - 1; i >= 0; i--) {
+                const r = rockets[i];
+                r.trail.push({ x: r.x, y: r.y });
+                if (r.trail.length > 8) r.trail.shift();
+
+                r.x += r.vx;
+                r.y += r.vy;
+                r.vy += 0.14; // gravity
+
+                // Draw glowing trail
+                for (let t = 0; t < r.trail.length; t++) {
+                    const pt = r.trail[t];
+                    ctx.beginPath();
+                    ctx.arc(pt.x, pt.y, (t / r.trail.length) * 3, 0, Math.PI * 2);
+                    ctx.fillStyle = `rgba(254, 240, 138, ${t / r.trail.length * 0.8})`;
+                    ctx.fill();
+                }
+
+                // Explode at apex or target
+                if (r.vy >= -1 || r.y <= r.targetY) {
+                    sound.playBurst(0.95);
+                    createBurst(r.x, r.y, 95, 8.2, null, false);
+                    rockets.splice(i, 1);
+                }
+            }
+
+            // Update & draw Emitters (Anar & Chakri)
+            for (let i = emitters.length - 1; i >= 0; i--) {
+                const em = emitters[i];
+                em.life--;
+
+                if (em.type === 'anar') {
+                    // Dense golden/orange fountain
+                    for (let k = 0; k < 6; k++) {
+                        particles.push({
+                            x: em.x + (Math.random() - 0.5) * 14,
+                            y: em.y,
+                            vx: (Math.random() - 0.5) * 3.8,
+                            vy: -(Math.random() * 7 + 8),
+                            color: Math.random() > 0.35 ? '#fde047' : '#f97316',
+                            size: Math.random() * 2.6 + 1,
+                            alpha: 1,
+                            decay: Math.random() * 0.015 + 0.012,
+                            gravity: 0.2,
+                            drag: 0.985,
+                            twinkle: false
+                        });
+                    }
+                    // Base glow
+                    ctx.beginPath();
+                    ctx.arc(em.x, em.y, 12 + Math.random() * 6, 0, Math.PI * 2);
+                    ctx.fillStyle = 'rgba(253, 224, 71, 0.35)';
+                    ctx.fill();
+                } else if (em.type === 'chakri') {
+                    // Rapidly spinning spiral wheel
+                    em.angle += 0.45;
+                    for (let arm = 0; arm < 3; arm++) {
+                        const a = em.angle + (arm * Math.PI * 2) / 3;
+                        const speed = Math.random() * 3 + 5.5;
+                        particles.push({
+                            x: em.x + Math.cos(a) * 14,
+                            y: em.y + Math.sin(a) * 14,
+                            vx: Math.cos(a) * speed,
+                            vy: Math.sin(a) * speed,
+                            color: randomColor(em.palette),
+                            size: Math.random() * 2.2 + 1.1,
+                            alpha: 1,
+                            decay: 0.025,
+                            gravity: 0.05,
+                            drag: 0.97,
+                            twinkle: false
+                        });
+                    }
+                    // Center core glow
+                    ctx.beginPath();
+                    ctx.arc(em.x, em.y, 14, 0, Math.PI * 2);
+                    ctx.fillStyle = 'rgba(255, 255, 255, 0.5)';
+                    ctx.fill();
+                }
+
+                if (em.life <= 0) {
+                    emitters.splice(i, 1);
+                }
+            }
+
+            // Update & draw Shockwaves
+            for (let i = shockwaves.length - 1; i >= 0; i--) {
+                const sw = shockwaves[i];
+                sw.radius += (sw.maxRadius - sw.radius) * 0.14;
+                sw.alpha -= 0.035;
+
+                ctx.beginPath();
+                ctx.arc(sw.x, sw.y, sw.radius, 0, Math.PI * 2);
+                ctx.strokeStyle = sw.color;
+                ctx.globalAlpha = Math.max(0, sw.alpha);
+                ctx.lineWidth = sw.lineWidth;
+                ctx.stroke();
+                ctx.globalAlpha = 1;
+
+                if (sw.alpha <= 0) {
+                    shockwaves.splice(i, 1);
+                }
+            }
+
+            // Update & draw Particles
+            for (let i = particles.length - 1; i >= 0; i--) {
+                const p = particles[i];
+                p.vx *= p.drag;
+                p.vy *= p.drag;
+                p.vy += p.gravity;
+                p.x += p.vx;
+                p.y += p.vy;
+                p.alpha -= p.decay;
+
+                if (p.alpha <= 0) {
+                    particles.splice(i, 1);
+                    continue;
+                }
+
+                let drawAlpha = p.alpha;
+                if (p.twinkle && Math.random() > 0.5) {
+                    drawAlpha *= 0.3;
+                }
+
+                ctx.beginPath();
+                ctx.arc(p.x, p.y, p.size, 0, Math.PI * 2);
+                ctx.fillStyle = p.color;
+                ctx.globalAlpha = drawAlpha;
+                ctx.fill();
+            }
+            ctx.globalAlpha = 1;
+
+            requestAnimationFrame(animate);
+        }
+
+        // Start animation when page loads
+        window.onload = function () {
+            animate();
+        };
+    </script>
+</body>
+</html>
