@@ -1,0 +1,1038 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>MHT-CET 2027 • 150-Day COEP CSE Tracker v4.2 (Full Screen)</title>
+<style>
+  :root {
+    --bg: #090d16; --card: #111827; --card2: #0d1320; --border: #23304a;
+    --text: #e5e7eb; --muted: #94a3b8; --amber: #f59e0b; --green: #10b981;
+    --blue: #3b82f6; --purple: #a855f7; --red: #ef4444; --cyan: #06b6d4;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
+  html, body { width: 100%; min-height: 100vh; background: var(--bg); color: var(--text); line-height: 1.45; }
+  body { padding: 12px 16px; }
+  @media (max-width: 640px) { body { padding: 8px; } }
+
+  header {
+    background: linear-gradient(135deg, #172554, #0f172a);
+    border: 1px solid #2563eb; border-radius: 14px;
+    padding: 14px 18px; margin-bottom: 12px;
+  }
+  header h1 { font-size: 1.25rem; color: #fff; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 6px; }
+  header p { font-size: 0.8rem; color: #bfdbfe; margin-top: 3px; }
+  .countdown-strip { margin-top: 8px; display: flex; gap: 8px; flex-wrap: wrap; font-size: 0.74rem; }
+  .cd-pill { background: rgba(59,130,246,0.2); border: 1px solid #3b82f6; color: #dbeafe; padding: 3px 10px; border-radius: 99px; font-weight: 700; }
+  .cd-pill.amber { background: rgba(245,158,11,0.18); border-color: var(--amber); color: #fde68a; }
+  .cd-pill.green { background: rgba(16,185,129,0.18); border-color: var(--green); color: #a7f3d0; }
+  .banner { margin-top: 8px; background: rgba(245,158,11,0.14); border: 1px solid var(--amber); color: #fde68a; padding: 7px 10px; border-radius: 8px; font-size: 0.78rem; display: flex; justify-content: space-between; flex-wrap: wrap; gap: 6px; align-items: center; }
+
+  .stats { display: grid; grid-template-columns: repeat(5, 1fr); gap: 10px; margin-bottom: 12px; }
+  @media (max-width: 900px) { .stats { grid-template-columns: repeat(3, 1fr); } }
+  @media (max-width: 480px) { .stats { grid-template-columns: repeat(2, 1fr); } }
+  .stat { background: var(--card); border: 1px solid var(--border); border-radius: 12px; padding: 11px; text-align: center; }
+  .stat .num { font-size: 1.4rem; font-weight: 800; color: var(--amber); }
+  .stat .num.g { color: var(--green); } .stat .num.b { color: var(--blue); } .stat .num.p { color: var(--purple); } .stat .num.c { color: var(--cyan); }
+  .stat .lbl { font-size: 0.68rem; color: var(--muted); text-transform: uppercase; margin-top: 2px; }
+
+  .tabs { display: flex; gap: 6px; flex-wrap: wrap; margin-bottom: 12px; }
+  .tab { padding: 9px 14px; border-radius: 8px; border: 1px solid var(--border); background: var(--card); color: var(--muted); font-size: 0.82rem; font-weight: 700; cursor: pointer; }
+  .tab.active { background: var(--blue); color: #fff; border-color: var(--blue); }
+  .panel { display: none; } .panel.active { display: block; }
+
+  /* Full-screen desktop 2-column grid for Today tab */
+  .desk-grid { display: grid; grid-template-columns: 1.05fr 1fr; gap: 12px; align-items: start; }
+  @media (max-width: 980px) { .desk-grid { grid-template-columns: 1fr; } }
+
+  /* Full-screen desktop 3-column grid for Syllabus tab */
+  .syl-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; }
+  @media (max-width: 1100px) { .syl-grid { grid-template-columns: repeat(2, 1fr); } }
+  @media (max-width: 720px) { .syl-grid { grid-template-columns: 1fr; } }
+
+  .card { background: var(--card); border: 1px solid var(--border); border-radius: 12px; padding: 14px 16px; margin-bottom: 12px; }
+  .card.locked-card { border-color: #1d4ed8; background: linear-gradient(180deg, #111827 0%, #0d1526 100%); }
+  .card h2 { font-size: 0.96rem; margin-bottom: 10px; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 8px; }
+  .card.collapsed .card-body { display: none; }
+  .card.collapsed h2 { margin-bottom: 0; }
+  .collapse-btn { background: transparent; border: 1px solid var(--border); color: var(--muted); border-radius: 6px; padding: 3px 8px; font-size: 0.72rem; cursor: pointer; }
+  .collapse-btn:hover { color: #fff; border-color: var(--blue); }
+  .lock-badge { background: rgba(59,130,246,0.18); border: 1px solid #3b82f6; color: #93c5fd; font-size: 0.68rem; font-weight: 700; padding: 2px 8px; border-radius: 99px; letter-spacing: 0.3px; }
+  .lock-badge.unlocked { background: rgba(245,158,11,0.18); border-color: var(--amber); color: #fde68a; }
+
+  .day-plan { background: var(--card2); border-left: 4px solid var(--amber); padding: 10px 12px; border-radius: 8px; font-size: 0.85rem; margin-bottom: 10px; }
+  input[type="number"], input[type="time"], input[type="text"], input[type="date"], input[type="password"], select {
+    background: var(--card2); color: var(--text); border: 1px solid var(--border); border-radius: 8px; padding: 7px 10px; font-size: 0.84rem;
+  }
+  .btn { padding: 7px 12px; border-radius: 8px; border: none; font-weight: 700; font-size: 0.78rem; cursor: pointer; transition: opacity 0.15s; }
+  .btn:hover { opacity: 0.9; }
+  .btn-g { background: var(--green); color: #052e16; } .btn-a { background: var(--amber); color: #111827; }
+  .btn-b { background: var(--blue); color: #fff; } .btn-m { background: #334155; color: #f8fafc; }
+  .btn-r { background: #7f1d1d; color: #fecaca; }
+
+  .timer-box { background: var(--card2); border: 1px solid var(--border); border-radius: 12px; padding: 14px; text-align: center; }
+  .t-disp { font-size: 3.1rem; font-weight: 800; font-variant-numeric: tabular-nums; color: var(--green); margin: 6px 0 12px; letter-spacing: 2px; }
+  @media (max-width: 480px) { .t-disp { font-size: 2.5rem; } }
+  .t-disp.break-mode { color: var(--amber); }
+  .presets { display: flex; gap: 6px; flex-wrap: wrap; justify-content: center; margin-bottom: 10px; }
+  .pill { padding: 5px 11px; border-radius: 99px; border: 1px solid var(--border); background: #1e293b; color: #e2e8f0; font-size: 0.74rem; font-weight: 600; cursor: pointer; }
+  .pill:hover { border-color: var(--amber); color: var(--amber); }
+  .timer-ctrl { display: flex; gap: 6px; flex-wrap: wrap; justify-content: center; align-items: center; }
+  .timer-opts { display: flex; gap: 14px; flex-wrap: wrap; justify-content: center; align-items: center; margin-top: 10px; padding-top: 10px; border-top: 1px solid #1e293b; font-size: 0.76rem; color: var(--muted); }
+  .timer-opts label { display: flex; align-items: center; gap: 5px; cursor: pointer; }
+
+  .sleep-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+  @media (max-width: 640px) { .sleep-grid { grid-template-columns: 1fr; } }
+  .sleep-item { background: var(--card2); border: 1px solid var(--border); border-radius: 8px; padding: 8px 10px; display: flex; flex-direction: column; gap: 4px; font-size: 0.76rem; color: var(--muted); }
+
+  .item { display: flex; align-items: flex-start; gap: 10px; padding: 8px 4px; border-bottom: 1px solid #1e293b; }
+  .item:last-child { border-bottom: none; }
+  .item input[type="checkbox"] { width: 18px; height: 18px; accent-color: var(--green); margin-top: 3px; cursor: pointer; flex-shrink: 0; }
+  .item .txt { flex: 1; font-size: 0.86rem; cursor: pointer; }
+  .item.done .txt { text-decoration: line-through; color: var(--muted); }
+  .slot-tag { font-size: 0.72rem; color: var(--amber); font-weight: 700; display: block; }
+  .study-tag { font-size: 0.72rem; color: #60a5fa; font-weight: 700; display: block; }
+  .item-actions { display: flex; gap: 4px; flex-shrink: 0; }
+  .add-form { display: grid; grid-template-columns: 145px 1fr auto; gap: 6px; margin-top: 8px; padding-top: 8px; border-top: 1px solid var(--border); }
+  @media (max-width: 640px) { .add-form { grid-template-columns: 1fr; } }
+
+  .bar-wrap { background: var(--card2); height: 8px; border-radius: 99px; overflow: hidden; margin-top: 8px; }
+  .bar { height: 100%; background: var(--green); width: 0%; transition: width 0.25s; }
+  .bar.blue { background: var(--blue); }
+  .bar.cyan { background: var(--cyan); }
+  .heatmap { display: grid; grid-template-columns: repeat(14, 1fr); gap: 5px; }
+  @media (max-width: 480px) { .heatmap { grid-template-columns: repeat(7, 1fr); } }
+  .cell { aspect-ratio: 1; border-radius: 5px; background: #1e293b; font-size: 0.7rem; display: flex; align-items: center; justify-content: center; color: #64748b; }
+  .cell.on { background: var(--green); color: #052e16; font-weight: 800; }
+  .cell.today { outline: 2px solid var(--amber); }
+
+  .mock-row { display: grid; grid-template-columns: 1fr 84px 84px auto; gap: 8px; align-items: center; padding: 8px 6px; border-bottom: 1px solid #1e293b; font-size: 0.82rem; }
+  @media (max-width: 640px) { .mock-row { grid-template-columns: 1fr auto; } .mock-inputs { grid-column: 1 / -1; display: flex; gap: 6px; } }
+  .mock-row.done .mock-title { opacity: 0.65; text-decoration: line-through; }
+  .mock-inputs { display: contents; }
+  .mock-inputs input { width: 100%; padding: 5px 7px; font-size: 0.78rem; }
+  .chart-wrap { background: var(--card2); border: 1px solid var(--border); border-radius: 10px; padding: 12px; }
+  .chart-wrap svg { width: 100%; height: auto; display: block; }
+
+  .err-form { display: grid; grid-template-columns: 1fr 130px 145px auto; gap: 6px; margin-bottom: 8px; }
+  @media (max-width: 640px) { .err-form { grid-template-columns: 1fr; } }
+  .weak-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 12px; }
+  @media (max-width: 640px) { .weak-grid { grid-template-columns: 1fr; } }
+  .weak-box { background: var(--card2); border: 1px solid var(--border); border-radius: 9px; padding: 10px; font-size: 0.78rem; }
+  .weak-box h3 { font-size: 0.76rem; color: #dbeafe; margin-bottom: 6px; text-transform: uppercase; letter-spacing: 0.3px; }
+  .weak-row { display: flex; align-items: center; gap: 8px; margin-bottom: 5px; }
+  .weak-row .lbl { width: 105px; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .weak-row .track { flex: 1; height: 9px; background: #1e293b; border-radius: 99px; overflow: hidden; }
+  .weak-row .fill { height: 100%; background: var(--red); border-radius: 99px; }
+  .weak-row .cnt { width: 24px; text-align: right; font-weight: 700; color: var(--text); }
+  .filter-row { display: flex; gap: 6px; flex-wrap: wrap; align-items: center; margin-bottom: 8px; padding-bottom: 8px; border-bottom: 1px solid #1e293b; font-size: 0.8rem; color: var(--muted); }
+  .err-item { background: var(--card2); border: 1px solid var(--border); border-radius: 8px; padding: 8px 10px; margin-bottom: 6px; display: flex; justify-content: space-between; align-items: flex-start; gap: 8px; font-size: 0.84rem; }
+  .badge { background: #1e3a8a; color: #dbeafe; padding: 2px 7px; border-radius: 99px; font-size: 0.68rem; margin-right: 5px; display: inline-block; }
+  .badge.subj { background: #3b0764; color: #e9d5ff; }
+  .sub-meta { font-size: 0.75rem; color: var(--muted); }
+  .rule-bar { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 8px; background: var(--card2); border: 1px solid var(--border); border-radius: 8px; padding: 7px 10px; margin-bottom: 8px; font-size: 0.78rem; color: var(--muted); }
+  .history-list { max-height: 300px; overflow-y: auto; }
+  .hist-row { display: flex; justify-content: space-between; align-items: center; padding: 7px 9px; border-bottom: 1px solid #1e293b; font-size: 0.8rem; gap: 8px; flex-wrap: wrap; cursor: pointer; }
+  .hist-row:last-child { border-bottom: none; }
+  .shortcut-hint { font-size: 0.72rem; color: var(--muted); margin-top: 8px; }
+  kbd { background: #1e293b; border: 1px solid #334155; border-radius: 4px; padding: 1px 5px; font-size: 0.68rem; color: #e2e8f0; }
+  .status-msg { font-size: 0.78rem; margin-top: 6px; min-height: 18px; }
+  .syllabus-block { background: var(--card2); border: 1px solid var(--border); border-radius: 10px; padding: 10px 12px; }
+  .syllabus-block h3 { font-size: 0.84rem; color: var(--amber); margin-bottom: 6px; display: flex; justify-content: space-between; }
+  .syl-row { display: grid; grid-template-columns: 62px 1fr auto; gap: 6px; align-items: center; padding: 5px 0; border-top: 1px solid #1e293b; font-size: 0.78rem; }
+  .syl-row:first-of-type { border-top: none; }
+  .syl-subj { font-size: 0.68rem; font-weight: 700; padding: 2px 5px; border-radius: 5px; text-align: center; }
+  .syl-subj.M { background: rgba(59,130,246,0.2); color: #93c5fd; }
+  .syl-subj.P { background: rgba(168,85,247,0.2); color: #e9d5ff; }
+  .syl-subj.C { background: rgba(16,185,129,0.2); color: #a7f3d0; }
+  .syl-checks { display: flex; gap: 7px; font-size: 0.7rem; color: var(--muted); }
+  .syl-checks label { display: flex; align-items: center; gap: 2px; cursor: pointer; }
+  .syl-checks input { width: 14px; height: 14px; accent-color: var(--cyan); }
+  .anchor-grid { display: grid; grid-template-columns: 1fr auto; gap: 8px; margin-top: 6px; align-items: center; }
+  @media (max-width: 640px) { .anchor-grid { grid-template-columns: 1fr; } }
+  .slip-box { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 8px; background: var(--card2); border: 1px solid var(--border); border-radius: 8px; padding: 9px 11px; margin-bottom: 9px; font-size: 0.82rem; }
+</style>
+</head>
+<body>
+
+<header>
+  <h1>
+    <span>MHT-CET 2027 • 150-Day COEP CSE Tracker v4.2</span>
+  </h1>
+  <p id="sleepSummary">Window: 12 Dec 2026 – 10 May 2027 | Target: ~99.85–99.9+ Percentile (165–175+/200)</p>
+  <div class="countdown-strip" id="countdownStrip"></div>
+  <div class="banner">
+    <span id="auditAlert">Checking 6th-day Mistake Notebook audit...</span>
+    <span id="todayDateBadge">Date: --</span>
+    <span id="dayBadge">Day -- / 150</span>
+  </div>
+</header>
+
+<div class="stats">
+  <div class="stat"><div class="num" id="streakNum">0</div><div class="lbl">Current Streak</div></div>
+  <div class="stat"><div class="num b" id="bestNum">0</div><div class="lbl">Best Streak</div></div>
+  <div class="stat"><div class="num g" id="slotPct">0%</div><div class="lbl">Today Done</div></div>
+  <div class="stat"><div class="num c" id="focusHrsNum">0.0h</div><div class="lbl">Focused Today</div></div>
+  <div class="stat"><div class="num p" id="mockDoneNum">0/44</div><div class="lbl">Mocks Cleared</div></div>
+</div>
+
+<div class="tabs">
+  <button class="tab active" onclick="openTab('today', this)">1. Today &amp; Routine</button>
+  <button class="tab" onclick="openTab('syllabus', this)">2. Syllabus Matrix</button>
+  <button class="tab" onclick="openTab('mocks', this)">3. 44 Mocks</button>
+  <button class="tab" onclick="openTab('errors', this)">4. Mistake Notebook</button>
+  <button class="tab" onclick="openTab('history', this)">5. History</button>
+  <button class="tab" onclick="openTab('rules', this)">6. Rules &amp; Backup</button>
+</div>
+
+<!-- TAB 1: TODAY & ROUTINE (FULL-SCREEN 2-COLUMN DESKTOP, STACKED MOBILE) -->
+<div class="panel active" id="panel-today">
+  <div class="desk-grid">
+    <!-- LEFT COLUMN -->
+    <div>
+      <div class="card" id="card-planner">
+        <h2>
+          <span>PDF Day Planner &amp; Focus Timer</span>
+          <div style="display:flex;gap:6px;align-items:center;flex-wrap:wrap;">
+            <label style="font-size:0.75rem;color:var(--muted);">Day:</label>
+            <input type="number" id="dayInput" min="1" max="150" style="width:66px;" onchange="setDay(this.value)">
+            <button class="btn btn-m" onclick="setDay(autoDay())">Auto Today</button>
+            <button class="collapse-btn" onclick="toggleCollapse('card-planner', this)">Hide</button>
+          </div>
+        </h2>
+        <div class="card-body">
+          <div class="day-plan" id="dayPlanBox"></div>
+          <div class="timer-box">
+            <div style="font-size:0.8rem;color:var(--muted);display:flex;justify-content:center;gap:10px;flex-wrap:wrap;">
+              <span>Focus / Break Timer (auto-logs mins)</span>
+              <span id="timerLabel" style="color:var(--amber);font-weight:700;">35 min Focus</span>
+            </div>
+            <div class="t-disp" id="tDisp">35:00</div>
+            <div class="presets">
+              <button class="pill" onclick="setCustomTimer(5, '5m Offline Reset', 'break')">5m Break</button>
+              <button class="pill" onclick="setCustomTimer(20, '20m Zero-Breaker', 'focus')">20m</button>
+              <button class="pill" onclick="setCustomTimer(35, '35m Focus Block', 'focus')">35m</button>
+              <button class="pill" onclick="setCustomTimer(40, '40m Deep Block', 'focus')">40m</button>
+              <button class="pill" onclick="setCustomTimer(90, '90m Maths/P&C Mock', 'focus')">90m</button>
+              <button class="pill" onclick="setCustomTimer(180, '180m Full Mock', 'focus')">180m</button>
+            </div>
+            <div class="timer-ctrl">
+              <input type="number" id="customMins" min="1" max="300" placeholder="Mins" style="width:74px;">
+              <button class="btn btn-b" onclick="applyCustomMins()">Set</button>
+              <button class="btn btn-g" id="tToggleBtn" onclick="toggleTimer()">Start</button>
+              <button class="btn btn-m" onclick="resetTimer()">Reset</button>
+              <button class="btn btn-m" onclick="logManualFocus()">+ Log Mins</button>
+              <button class="btn btn-r" id="stopAlarmBtn" onclick="stopAlarm()" style="display:none;">Stop Alarm</button>
+            </div>
+            <div class="timer-opts">
+              <label><input type="checkbox" id="optSound" onchange="saveTimerOpts()"> Audio beep (10s alarm)</label>
+              <label><input type="checkbox" id="optAutoSwitch" onchange="saveTimerOpts()"> Auto-switch Focus ↔ Break (5m)</label>
+              <label><input type="checkbox" id="optNotify" onchange="toggleNotifyOpt(this)"> Notifications</label>
+            </div>
+            <div class="shortcut-hint">Shortcuts: <kbd>Space</kbd> Start/Pause • <kbd>R</kbd> Reset • <kbd>1</kbd>–<kbd>6</kbd> Switch tabs</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="card" id="card-anchor">
+        <h2>
+          <span>Zero-Slip Focus Lock &amp; Next-Day Anchor</span>
+          <button class="collapse-btn" onclick="toggleCollapse('card-anchor', this)">Hide</button>
+        </h2>
+        <div class="card-body">
+          <div class="slip-box">
+            <div>
+              <strong style="color:var(--green);">Zero-Slip Days (No Shorts / Reels):</strong>
+              <span id="zeroSlipCount" style="color:var(--amber);font-weight:800;margin-left:6px;">0 days</span>
+            </div>
+            <button class="btn btn-g" id="zeroSlipBtn" onclick="toggleZeroSlipToday()">Mark Today Zero-Slip</button>
+          </div>
+          <div style="font-size:0.76rem;color:var(--muted);">Tomorrow's First Task (Lock during Slot 5 before sleeping):</div>
+          <div class="anchor-grid">
+            <input type="text" id="tomorrowTaskInput" placeholder="e.g., 7:00 AM — Logic 30 PYQs (no phone first)" onchange="saveTomorrowTask()">
+            <button class="btn btn-b" onclick="saveTomorrowTask()">Lock Task</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="card" id="card-sleep">
+        <h2>
+          <span>Daily Sleep &amp; Screen-Off Anchor</span>
+          <button class="collapse-btn" onclick="toggleCollapse('card-sleep', this)">Hide</button>
+        </h2>
+        <div class="card-body">
+          <div class="sleep-grid">
+            <div class="sleep-item"><label>Wake-Up Time</label><input type="time" id="wakeTime" onchange="saveTimes()"></div>
+            <div class="sleep-item"><label>Screen-Off Time</label><input type="time" id="screenOffTime" onchange="saveTimes()"></div>
+            <div class="sleep-item"><label>Sleep Time</label><input type="time" id="sleepTime" onchange="saveTimes()"></div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- RIGHT COLUMN -->
+    <div>
+      <div class="card locked-card" id="card-study">
+        <h2>
+          <div style="display:flex;align-items:center;gap:7px;flex-wrap:wrap;">
+            <span>Study Routine</span>
+            <span class="lock-badge" id="studyLockBadge">🔒 LOCKED</span>
+          </div>
+          <div style="display:flex;gap:6px;align-items:center;flex-wrap:wrap;">
+            <span class="sub-meta" id="studyPct">0% done</span>
+            <button class="btn btn-m" id="studyLockBtn" onclick="toggleStudyLock()">Unlock</button>
+            <button class="btn btn-a" id="markStreakBtn" onclick="markDayDone()">+1 Streak</button>
+            <button class="collapse-btn" onclick="toggleCollapse('card-study', this)">Hide</button>
+          </div>
+        </h2>
+        <div class="card-body">
+          <div class="rule-bar" id="streakRuleStatus">
+            <span>Study-first streak rule active</span>
+            <span id="streakRuleMsg"></span>
+          </div>
+          <div id="studyList"></div>
+          <div class="bar-wrap"><div class="bar blue" id="studyBar"></div></div>
+          <div class="add-form" id="studyAddForm" style="display:none;">
+            <input type="text" id="newStudyTime" placeholder="Time (e.g., 9:30–10:30 PM)">
+            <input type="text" id="newStudyText" placeholder="New study slot">
+            <button class="btn btn-b" onclick="addStudyItem()">+ Add Slot</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="card" id="card-routine">
+        <h2>
+          <span>My Daily Routine (Editable)</span>
+          <div style="display:flex;gap:6px;align-items:center;flex-wrap:wrap;">
+            <span class="sub-meta" id="routinePct">0% done</span>
+            <button class="btn btn-m" onclick="resetRoutineDefault()">Reset</button>
+            <button class="collapse-btn" onclick="toggleCollapse('card-routine', this)">Hide</button>
+          </div>
+        </h2>
+        <div class="card-body">
+          <div id="routineList"></div>
+          <div class="bar-wrap"><div class="bar" id="routineBar"></div></div>
+          <div class="add-form">
+            <input type="text" id="newTime" placeholder="Time (e.g., 1:30–2:00 PM)">
+            <input type="text" id="newText" placeholder="New routine item (e.g., Lunch, Walk)">
+            <button class="btn btn-b" onclick="addRoutineItem()">+ Add</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="card" id="card-heatmap">
+        <h2>
+          <span>Last 14 Days Streak Grid</span>
+          <button class="collapse-btn" onclick="toggleCollapse('card-heatmap', this)">Hide</button>
+        </h2>
+        <div class="card-body">
+          <div class="heatmap" id="heatmap"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- TAB 2: SYLLABUS MASTERY MATRIX -->
+<div class="panel" id="panel-syllabus">
+  <div class="card">
+    <h2>
+      <span>Chapter-Wise Syllabus Mastery (15 Blocks • M / P / C)</span>
+      <span class="sub-meta" id="sylOverallStat">0% mastered</span>
+    </h2>
+    <div class="bar-wrap" style="margin-bottom:12px;"><div class="bar cyan" id="sylOverallBar"></div></div>
+    <div class="syl-grid" id="syllabusList"></div>
+  </div>
+</div>
+
+<!-- TAB 3: 44 MOCKS + SVG TREND GRAPH -->
+<div class="panel" id="panel-mocks">
+  <div class="card">
+    <h2>
+      <span>Mock Score Trend (Target: 165–175+/200)</span>
+      <span class="sub-meta" id="mockAvgStat">Avg Score: --</span>
+    </h2>
+    <div class="chart-wrap" id="mockChartWrap"></div>
+  </div>
+  <div class="card">
+    <h2><span>44 Mock Tests Checklist (15 Part + 29 Full)</span></h2>
+    <div id="mockList"></div>
+  </div>
+</div>
+
+<!-- TAB 4: MISTAKE NOTEBOOK + WEAK-SPOT HEATMAP -->
+<div class="panel" id="panel-errors">
+  <div class="card">
+    <h2>
+      <span>Mistake Notebook &amp; Weak-Spot Heatmap</span>
+      <button class="btn btn-g" onclick="markAuditDone()">Mark Audit Done</button>
+    </h2>
+    <div class="weak-grid" id="weakHeatmap"></div>
+    <div class="err-form">
+      <input type="text" id="errText" placeholder="Question / chapter + exact mistake (e.g., Logic Q14: negation sign)">
+      <select id="errSubj">
+        <option>Maths</option>
+        <option>Physics</option>
+        <option>Chemistry</option>
+        <option>General</option>
+      </select>
+      <select id="errTag">
+        <option>Concept gap</option>
+        <option>Formula slip</option>
+        <option>Calculation error</option>
+        <option>Time rush</option>
+      </select>
+      <button class="btn btn-b" onclick="addError()">Log Error</button>
+    </div>
+    <div class="filter-row">
+      <span>Filter:</span>
+      <select id="filterSubj" onchange="renderErrors()">
+        <option value="ALL">All Subjects</option>
+        <option>Maths</option>
+        <option>Physics</option>
+        <option>Chemistry</option>
+        <option>General</option>
+      </select>
+      <select id="filterTag" onchange="renderErrors()">
+        <option value="ALL">All Error Types</option>
+        <option>Concept gap</option>
+        <option>Formula slip</option>
+        <option>Calculation error</option>
+        <option>Time rush</option>
+      </select>
+      <input type="text" id="filterSearch" placeholder="Search chapter/word..." oninput="renderErrors()" style="flex:1;min-width:130px;">
+      <span id="errCountBadge">0 shown</span>
+    </div>
+    <div id="errList"></div>
+  </div>
+</div>
+
+<!-- TAB 5: HISTORY -->
+<div class="panel" id="panel-history">
+  <div class="card">
+    <h2>
+      <span>Daily Completion &amp; Focus Hours History</span>
+      <input type="date" id="historyDatePick" onchange="renderHistoryDetail(this.value)">
+    </h2>
+    <div id="historyDetail" class="day-plan" style="margin-bottom:10px;">Select a date or review recent days below.</div>
+    <div class="history-list" id="historyList"></div>
+  </div>
+</div>
+
+<!-- TAB 6: RULES & BACKUP -->
+<div class="panel" id="panel-rules">
+  <div class="card">
+    <h2><span>Study-First Streak &amp; Security Settings</span></h2>
+    <div class="sleep-grid">
+      <div class="sleep-item">
+        <label>Min. locked study slots for streak</label>
+        <select id="minStudySlotsSel" onchange="saveSettings()">
+          <option value="5">All 5 Study Slots (Strict)</option>
+          <option value="4">At least 4 of 5 Slots</option>
+          <option value="3">At least 3 of 5 Slots</option>
+          <option value="0">Manual / No minimum</option>
+        </select>
+      </div>
+      <div class="sleep-item">
+        <label>Study Routine Lock PIN (default: 2027)</label>
+        <div style="display:flex;gap:6px;">
+          <input type="password" id="newPinInput" placeholder="4+ digits" style="width:100%;">
+          <button class="btn btn-b" onclick="changeStudyPin()">Save</button>
+        </div>
+      </div>
+      <div class="sleep-item">
+        <label>Auto-reset on new day</label>
+        <span style="color:var(--green);font-weight:700;padding-top:4px;">Enabled (history preserved)</span>
+      </div>
+    </div>
+    <div class="status-msg" id="settingsMsg"></div>
+  </div>
+
+  <div class="card">
+    <h2><span>Zero Distraction Lock &amp; Execution Rules</span></h2>
+    <div id="ruleList"></div>
+    <div style="margin-top:12px;display:flex;gap:8px;flex-wrap:wrap;">
+      <button class="btn btn-b" onclick="exportData()">Export JSON Backup</button>
+      <button class="btn btn-m" onclick="document.getElementById('impFile').click()">Import JSON</button>
+      <input type="file" id="impFile" accept=".json" style="display:none;" onchange="importData(event)">
+    </div>
+    <div class="status-msg" id="backupMsg"></div>
+  </div>
+</div>
+
+<script>
+const START_DATE = new Date('2026-12-12T00:00:00');
+const PHASE2_DATE = new Date('2027-03-12T00:00:00');
+const EXAM_DATE = new Date('2027-05-10T00:00:00');
+
+const BLOCKS = [
+  { name: 'Block 1', m: 'Mathematical Logic', p: 'Dual Nature of Radiation and Matter', c: 'Chemical Thermodynamics and Energetics' },
+  { name: 'Block 2', m: 'Matrices', p: 'Kinetic Theory of Gases and Radiation', c: 'Solid State' },
+  { name: 'Block 3', m: 'Trigonometric Functions', p: 'Thermodynamics', c: 'Solutions and Colligative Properties' },
+  { name: 'Block 4', m: 'Vectors', p: 'Oscillations', c: 'Electrochemistry' },
+  { name: 'Block 5', m: 'Line and Plane', p: 'Superposition of Waves & Wave Optics', c: 'Chemical Kinetics' },
+  { name: 'Block 6', m: 'Three Dimensional Geometry', p: 'Rotational Dynamics', c: 'Elements of Groups 16, 17 and 18 (p-Block)' },
+  { name: 'Block 7', m: 'Pair of Straight Lines', p: 'Mechanical Properties of Fluids', c: 'Transition and Inner Transition Elements (d & f)' },
+  { name: 'Block 8', m: 'Circle & Conics', p: 'Electrostatics', c: 'Coordination Compounds' },
+  { name: 'Block 9', m: 'Continuity & Differentiation', p: 'Current Electricity', c: 'Halogen Derivatives of Alkanes and Arenes' },
+  { name: 'Block 10', m: 'Applications of Derivatives', p: 'Magnetic Fields due to Electric Current', c: 'Alcohols, Phenols and Ethers' },
+  { name: 'Block 11', m: 'Indefinite & Definite Integration', p: 'Magnetic Materials & Electromagnetic Induction', c: 'Aldehydes, Ketones and Carboxylic Acids' },
+  { name: 'Block 12', m: 'Applications of Definite Integrals', p: 'AC Circuits', c: 'Organic Compounds Containing Nitrogen' },
+  { name: 'Block 13', m: 'Differential Equations', p: 'Structure of Atoms and Nuclei', c: 'Biomolecules' },
+  { name: 'Block 14', m: 'Probability Distribution & Binomial', p: 'Semiconductor Devices', c: 'Polymers, Green Chem & Nanochemistry' },
+  { name: 'Block 15', m: 'Linear Programming & 11th Core', p: '11th High-Yield Physics', c: '11th High-Yield Chemistry' }
+];
+
+const DEFAULT_STUDY_ROUTINE = [
+  { id: 's1', time: '7:00 – 9:30 AM (2h 30m)', text: 'Slot 1 — Morning Math: 3×40m blocks (Theory/Formulas) + 30m PYQ sprint' },
+  { id: 's2', time: '10:00 AM – 12:30 PM (2h 30m)', text: 'Slot 2 — Physics Core: 3×40m blocks (Concepts/Derivations) + 30m numerical drill' },
+  { id: 's3', time: '1:30 – 4:00 PM (2h 30m)', text: 'Slot 3 — Chemistry: 3×40m blocks (Physical/Inorganic/Organic) + 30m MCQs' },
+  { id: 's4', time: '4:30 – 6:30 PM (2h 00m)', text: 'Slot 4 — Mock / PYQ Drill: Timed test or 100+ mixed PYQs under clock' },
+  { id: 's5', time: '8:30 – 9:30 PM (1h 00m)', text: 'Slot 5 — Error Log & Recall: Mistake notebook + tomorrow chapter lock' }
+];
+
+const DEFAULT_ROUTINE = [
+  { id: 'r1', time: '6:30 – 7:00 AM', text: 'Wake up, paani, fresh & quick Mistake Notebook recall' },
+  { id: 'r3', time: '9:30 – 10:00 AM', text: 'Breakfast & offline break (no phone/shorts)' },
+  { id: 'r5', time: '12:30 – 1:30 PM', text: 'Lunch + light rest / power nap' },
+  { id: 'r7', time: '4:00 – 4:30 PM', text: 'Evening snack, walk & stretch (no screen)' },
+  { id: 'r9', time: '6:30 – 8:30 PM', text: 'Family time, errands & dinner' },
+  { id: 'r11', time: '10:15 PM', text: 'Screen off — phone side me rakho' },
+  { id: 'r12', time: '11:00 PM', text: 'Sleep (7.5 hrs fresh neend)' }
+];
+
+const RULES = [
+  'Zero Distraction Lock: No short-form videos, no anime episodes, no random scrolling.',
+  'Ban "Kal Karunga": Clear today\'s target before sleeping—never push to tomorrow.',
+  '35-Minute Focus Blocks: Study 35m sprint + strict 5m offline reset (walk/water, no screen).',
+  'Active Question Rule: Theory without MCQs/PYQs does not count.',
+  'Mistake Notebook: Log every wrong/guessed MCQ with reason tag & review every 6th day.'
+];
+
+const MOCKS = [
+  ...BLOCKS.map((b, i) => `Part Mock #${i+1} (Day ${(i+1)*6}) — ${b.m} | ${b.p} | ${b.c}`),
+  ...Array.from({length: 29}, (_, i) => `Full Mock #${i+16} (Day ${91 + i*2}) — Full Syllabus 200M + Audit`)
+];
+
+function getLocalDateKey(d = new Date()) {
+  return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+}
+
+let todayKey = getLocalDateKey();
+let studyUnlocked = false;
+
+let db = {};
+try { db = JSON.parse(localStorage.getItem('mhtcet_150_v2') || '{}') || {}; } catch (e) { db = {}; }
+
+function ensureSchema() {
+  db.doneDays = Array.isArray(db.doneDays) ? db.doneDays : [];
+  db.bestStreak = typeof db.bestStreak === 'number' ? db.bestStreak : 0;
+  db.slots = db.slots && typeof db.slots === 'object' ? db.slots : {};
+  db.mocks = db.mocks && typeof db.mocks === 'object' ? db.mocks : {};
+  db.mockStats = db.mockStats && typeof db.mockStats === 'object' ? db.mockStats : {};
+  db.errors = Array.isArray(db.errors) ? db.errors : [];
+  db.rules = db.rules && typeof db.rules === 'object' ? db.rules : {};
+  db.focusMins = db.focusMins && typeof db.focusMins === 'object' ? db.focusMins : {};
+  db.syllabus = db.syllabus && typeof db.syllabus === 'object' ? db.syllabus : {};
+  db.zeroSlipDays = Array.isArray(db.zeroSlipDays) ? db.zeroSlipDays : [];
+  db.tomorrowTask = typeof db.tomorrowTask === 'string' ? db.tomorrowTask : '';
+  db.lastAudit = db.lastAudit || null;
+  db.studyRoutine = Array.isArray(db.studyRoutine) && db.studyRoutine.length ? db.studyRoutine : JSON.parse(JSON.stringify(DEFAULT_STUDY_ROUTINE));
+  if (Array.isArray(db.routine)) {
+    const oldStudyIds = new Set(['r2', 'r4', 'r6', 'r8', 'r10']);
+    db.routine = db.routine.filter(item => item && !oldStudyIds.has(item.id));
+  } else {
+    db.routine = JSON.parse(JSON.stringify(DEFAULT_ROUTINE));
+  }
+  db.wakeTime = db.wakeTime || '06:30';
+  db.screenOffTime = db.screenOffTime || '22:15';
+  db.sleepTime = db.sleepTime || '23:00';
+  db.timerMins = db.timerMins || 35;
+  db.timerSound = db.timerSound !== false;
+  db.timerAutoSwitch = db.timerAutoSwitch !== false;
+  db.timerNotify = !!db.timerNotify;
+  db.studyPin = db.studyPin || '2027';
+  db.minStudySlotsForStreak = typeof db.minStudySlotsForStreak === 'number' ? db.minStudySlotsForStreak : 5;
+  db.collapsed = db.collapsed && typeof db.collapsed === 'object' ? db.collapsed : {};
+  db.lastActiveDate = db.lastActiveDate || todayKey;
+}
+ensureSchema();
+function save() { localStorage.setItem('mhtcet_150_v2', JSON.stringify(db)); }
+function escapeHtml(str) { return String(str).replace(/[&<>"']/g, m => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m])); }
+
+function renderCountdowns() {
+  const now = new Date(); now.setHours(0, 0, 0, 0);
+  const daysToExam = Math.max(0, Math.ceil((EXAM_DATE - now) / 86400000));
+  const daysToP2 = Math.ceil((PHASE2_DATE - now) / 86400000);
+  document.getElementById('countdownStrip').innerHTML = `
+    <span class="cd-pill amber">⏳ ${daysToExam} days to Exam (10 May 2027)</span>
+    <span class="cd-pill">${daysToP2 > 0 ? `${daysToP2}d to Phase 2 (Full Mocks)` : 'Phase 2/3 Active!'}</span>
+    <span class="cd-pill green">🎯 COEP CSE Target: 165–175+/200</span>`;
+}
+
+function checkDailyRollover() {
+  const nowKey = getLocalDateKey();
+  if (nowKey !== todayKey || db.lastActiveDate !== nowKey) {
+    todayKey = nowKey; db.lastActiveDate = nowKey;
+    if (!db.slots[todayKey]) db.slots[todayKey] = {};
+    save();
+    document.getElementById('todayDateBadge').textContent = `Date: ${todayKey}`;
+    renderCountdowns(); renderSlots(); renderFocusStat(); renderZeroSlip(); renderStreak(); renderHistory();
+  }
+}
+
+function autoDay() { return Math.min(150, Math.max(1, Math.floor((new Date() - START_DATE) / 86400000) + 1)); }
+let curDay = autoDay();
+
+function fmt12(hhmm) { if (!hhmm) return ''; let [h, m] = hhmm.split(':').map(Number); const ap = h >= 12 ? 'PM' : 'AM'; return `${h % 12 || 12}:${String(m).padStart(2,'0')} ${ap}`; }
+function loadTimes() {
+  document.getElementById('wakeTime').value = db.wakeTime;
+  document.getElementById('screenOffTime').value = db.screenOffTime;
+  document.getElementById('sleepTime').value = db.sleepTime;
+  document.getElementById('sleepSummary').textContent = `Wake: ${fmt12(db.wakeTime)} | Screen-Off: ${fmt12(db.screenOffTime)} | Sleep: ${fmt12(db.sleepTime)} | Target: ~99.85–99.9+ %ile`;
+}
+function saveTimes() {
+  db.wakeTime = document.getElementById('wakeTime').value;
+  db.screenOffTime = document.getElementById('screenOffTime').value;
+  db.sleepTime = document.getElementById('sleepTime').value;
+  save(); loadTimes();
+}
+
+function getDayInfo(d) {
+  if (d <= 90) {
+    const blkIdx = Math.min(14, Math.floor((d - 1) / 6));
+    const pos = ((d - 1) % 6) + 1;
+    const b = BLOCKS[blkIdx];
+    const mode = pos <= 3 ? 'Concept + Short Notes (60 MCQs: 25M/20P/15C)' : pos <= 5 ? 'Heavy PYQ & Speed Drill (100 Mixed PYQs)' : `Weekly Revision + Part Mock #${blkIdx+1} + Deep Audit`;
+    return { phase: 'Phase 1: Core Build', block: b.name, m: b.m, p: b.p, c: b.c, mode };
+  }
+  if (d <= 125) {
+    const b = BLOCKS[(d - 91) % 15];
+    return { phase: 'Phase 2: Consolidation', block: b.name, m: b.m, p: b.p, c: b.c, mode: (d - 91) % 2 === 0 ? 'Full Mock + 3h Error Analysis + 75 Weak Qs' : 'High-Speed Formula & PYQ Sprint (120 MCQs)' };
+  }
+  const b = BLOCKS[(d - 126) % 15];
+  return { phase: 'Phase 3: Final Rank Push', block: b.name, m: b.m, p: b.p, c: b.c, mode: d >= 148 ? 'Final Polish, Formula Sheet & Light 50 Qs' : (d % 2 === 0 ? 'Peak Full Mock (165-175+) + 80 Speed MCQs' : 'Rapid Revision + 130 Mixed PYQs') };
+}
+function setDay(d) {
+  curDay = Math.min(150, Math.max(1, parseInt(d, 10) || 1));
+  document.getElementById('dayInput').value = curDay;
+  document.getElementById('dayBadge').textContent = `Day ${curDay} / 150`;
+  const info = getDayInfo(curDay);
+  document.getElementById('dayPlanBox').innerHTML = `<strong>${info.phase} • ${info.block}</strong><br>M: ${info.m} | P: ${info.p} | C: ${info.c}<br><span style="color:#93c5fd;">Action: ${info.mode}</span>`;
+}
+
+function openTab(name, el) {
+  document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+  if (el) el.classList.add('active');
+  document.querySelectorAll('.panel').forEach(p => p.classList.remove('active'));
+  document.getElementById('panel-' + name).classList.add('active');
+  if (name === 'history') renderHistory();
+  if (name === 'mocks') renderMockChart();
+  if (name === 'errors') renderWeakHeatmap();
+}
+
+function toggleCollapse(cardId, btn) {
+  const card = document.getElementById(cardId);
+  const c = card.classList.toggle('collapsed');
+  btn.textContent = c ? 'Show' : 'Hide';
+  db.collapsed[cardId] = c; save();
+}
+function applyCollapsedState() {
+  Object.entries(db.collapsed).forEach(([id, isCol]) => {
+    const card = document.getElementById(id);
+    if (card && isCol) { card.classList.add('collapsed'); const b = card.querySelector('.collapse-btn'); if (b) b.textContent = 'Show'; }
+  });
+}
+
+function toggleZeroSlipToday() {
+  const idx = db.zeroSlipDays.indexOf(todayKey);
+  if (idx >= 0) db.zeroSlipDays.splice(idx, 1); else db.zeroSlipDays.push(todayKey);
+  save(); renderZeroSlip();
+}
+function renderZeroSlip() {
+  const on = db.zeroSlipDays.includes(todayKey);
+  document.getElementById('zeroSlipCount').textContent = `${db.zeroSlipDays.length} day${db.zeroSlipDays.length === 1 ? '' : 's'}`;
+  const btn = document.getElementById('zeroSlipBtn');
+  btn.textContent = on ? 'Zero-Slip ✓' : 'Mark Today Zero-Slip';
+  btn.className = on ? 'btn btn-a' : 'btn btn-g';
+}
+function saveTomorrowTask() { db.tomorrowTask = document.getElementById('tomorrowTaskInput').value.trim(); save(); }
+function addFocusMinutes(mins) { if (!mins || mins <= 0) return; db.focusMins[todayKey] = (db.focusMins[todayKey] || 0) + mins; save(); renderFocusStat(); }
+function logManualFocus() { const m = parseInt(prompt('Log extra focused minutes for today:', '35'), 10); if (!isNaN(m) && m > 0 && m <= 600) addFocusMinutes(m); }
+function renderFocusStat() { document.getElementById('focusHrsNum').textContent = ((db.focusMins[todayKey] || 0) / 60).toFixed(1) + 'h'; }
+
+function toggleStudyLock() {
+  if (studyUnlocked) { studyUnlocked = false; updateStudyLockUI(); renderSlots(); return; }
+  const entered = prompt('Enter Study Routine Lock PIN (default: 2027):');
+  if (entered === null) return;
+  if (entered === db.studyPin) { studyUnlocked = true; updateStudyLockUI(); renderSlots(); }
+  else alert('Incorrect PIN.');
+}
+function updateStudyLockUI() {
+  const badge = document.getElementById('studyLockBadge');
+  badge.textContent = studyUnlocked ? '🔓 UNLOCKED' : '🔒 LOCKED';
+  badge.classList.toggle('unlocked', studyUnlocked);
+  document.getElementById('studyLockBtn').textContent = studyUnlocked ? 'Lock Now' : 'Unlock';
+  document.getElementById('studyAddForm').style.display = studyUnlocked ? 'grid' : 'none';
+}
+function addStudyItem() {
+  if (!studyUnlocked) return;
+  const txt = document.getElementById('newStudyText').value.trim(); if (!txt) return;
+  db.studyRoutine.push({ id: 's_' + Date.now(), time: document.getElementById('newStudyTime').value.trim() || 'Custom Slot', text: txt });
+  document.getElementById('newStudyTime').value = ''; document.getElementById('newStudyText').value = '';
+  save(); renderSlots();
+}
+function editStudyItem(idx) {
+  if (!studyUnlocked) return;
+  const item = db.studyRoutine[idx];
+  const nt = prompt('Edit time:', item.time); if (nt === null) return;
+  const nx = prompt('Edit task:', item.text); if (nx === null || !nx.trim()) return;
+  item.time = nt.trim() || item.time; item.text = nx.trim(); save(); renderSlots();
+}
+function delStudyItem(idx) { if (!studyUnlocked || !confirm('Delete this study slot?')) return; db.studyRoutine.splice(idx, 1); save(); renderSlots(); }
+
+function renderSlots() {
+  const dayMap = db.slots[todayKey] || {};
+  let sDone = 0; const sBox = document.getElementById('studyList'); sBox.innerHTML = '';
+  db.studyRoutine.forEach((s, i) => {
+    const ok = !!dayMap[s.id]; if (ok) sDone++;
+    const row = document.createElement('div'); row.className = 'item' + (ok ? ' done' : '');
+    row.innerHTML = `<input type="checkbox" ${ok ? 'checked' : ''} onchange="toggleSlot('${s.id}')"><div class="txt" onclick="toggleSlot('${s.id}')"><span class="study-tag">${escapeHtml(s.time)}</span>${escapeHtml(s.text)}</div>${studyUnlocked ? `<div class="item-actions"><button class="btn btn-m" onclick="editStudyItem(${i})">Edit</button><button class="btn btn-r" onclick="delStudyItem(${i})">✕</button></div>` : ''}`;
+    sBox.appendChild(row);
+  });
+  const sPct = db.studyRoutine.length ? Math.round((sDone / db.studyRoutine.length) * 100) : 0;
+  document.getElementById('studyPct').textContent = `${sDone}/${db.studyRoutine.length} (${sPct}%)`;
+  document.getElementById('studyBar').style.width = sPct + '%';
+
+  const req = db.minStudySlotsForStreak === 0 ? 0 : Math.min(db.minStudySlotsForStreak, db.studyRoutine.length);
+  const msgEl = document.getElementById('streakRuleMsg'), btnEl = document.getElementById('markStreakBtn');
+  if (db.doneDays.includes(todayKey)) { msgEl.innerHTML = `<span style="color:var(--green);font-weight:700;">Today logged ✓</span>`; btnEl.textContent = 'Streak Done ✓'; }
+  else if (sDone >= req) { msgEl.innerHTML = `<span style="color:var(--green);font-weight:700;">Eligible! (${sDone}/${req})</span>`; btnEl.textContent = '+1 Streak'; }
+  else { msgEl.innerHTML = `<span style="color:var(--amber);">Need ${req - sDone} more</span>`; btnEl.textContent = '+1 Streak (Locked)'; }
+
+  let rDone = 0; const rBox = document.getElementById('routineList'); rBox.innerHTML = '';
+  db.routine.forEach((s, i) => {
+    const ok = !!dayMap[s.id]; if (ok) rDone++;
+    const row = document.createElement('div'); row.className = 'item' + (ok ? ' done' : '');
+    row.innerHTML = `<input type="checkbox" ${ok ? 'checked' : ''} onchange="toggleSlot('${s.id}')"><div class="txt" onclick="toggleSlot('${s.id}')"><span class="slot-tag">${escapeHtml(s.time)}</span>${escapeHtml(s.text)}</div><div class="item-actions"><button class="btn btn-m" onclick="editRoutineItem(${i})">Edit</button><button class="btn btn-r" onclick="delRoutineItem(${i})">✕</button></div>`;
+    rBox.appendChild(row);
+  });
+  const rPct = db.routine.length ? Math.round((rDone / db.routine.length) * 100) : 0;
+  document.getElementById('routinePct').textContent = `${rDone}/${db.routine.length} (${rPct}%)`;
+  document.getElementById('routineBar').style.width = rPct + '%';
+
+  const tot = db.studyRoutine.length + db.routine.length;
+  document.getElementById('slotPct').textContent = (tot ? Math.round(((sDone + rDone) / tot) * 100) : 0) + '%';
+}
+function toggleSlot(id) { db.slots[todayKey] = db.slots[todayKey] || {}; db.slots[todayKey][id] = !db.slots[todayKey][id]; save(); renderSlots(); }
+function addRoutineItem() {
+  const txt = document.getElementById('newText').value.trim(); if (!txt) return;
+  db.routine.push({ id: 'r_' + Date.now(), time: document.getElementById('newTime').value.trim() || 'Custom', text: txt });
+  document.getElementById('newTime').value = ''; document.getElementById('newText').value = ''; save(); renderSlots();
+}
+function editRoutineItem(idx) {
+  const item = db.routine[idx];
+  const nt = prompt('Edit time:', item.time); if (nt === null) return;
+  const nx = prompt('Edit task:', item.text); if (nx === null || !nx.trim()) return;
+  item.time = nt.trim() || item.time; item.text = nx.trim(); save(); renderSlots();
+}
+function delRoutineItem(idx) { if (!confirm('Delete this item?')) return; db.routine.splice(idx, 1); save(); renderSlots(); }
+function resetRoutineDefault() { if (!confirm('Reset daily routine?')) return; db.routine = JSON.parse(JSON.stringify(DEFAULT_ROUTINE)); save(); renderSlots(); }
+
+function calcStreak() {
+  let s = 0, d = new Date();
+  for (let i = 0; i < 365; i++) { const k = getLocalDateKey(d); if (db.doneDays.includes(k)) s++; else if (i > 0) break; d.setDate(d.getDate() - 1); }
+  return s;
+}
+function markDayDone() {
+  const dayMap = db.slots[todayKey] || {};
+  const sDone = db.studyRoutine.filter(s => dayMap[s.id]).length;
+  const req = db.minStudySlotsForStreak === 0 ? 0 : Math.min(db.minStudySlotsForStreak, db.studyRoutine.length);
+  if (sDone < req) { alert(`Complete at least ${req} study slots first (${sDone}/${req} done).`); return; }
+  if (!db.doneDays.includes(todayKey)) db.doneDays.push(todayKey);
+  const s = calcStreak(); if (s > db.bestStreak) db.bestStreak = s;
+  save(); renderStreak(); renderSlots();
+}
+function renderStreak() {
+  const s = calcStreak();
+  document.getElementById('streakNum').textContent = s;
+  document.getElementById('bestNum').textContent = Math.max(db.bestStreak, s);
+  const hm = document.getElementById('heatmap'); hm.innerHTML = '';
+  for (let i = 13; i >= 0; i--) {
+    const d = new Date(); d.setDate(d.getDate() - i); const k = getLocalDateKey(d);
+    const c = document.createElement('div');
+    c.className = 'cell' + (db.doneDays.includes(k) ? ' on' : '') + (k === todayKey ? ' today' : '');
+    c.title = k; c.textContent = d.getDate(); hm.appendChild(c);
+  }
+}
+
+function toggleSyl(key) { db.syllabus[key] = !db.syllabus[key]; save(); renderSyllabus(); }
+function renderSyllabus() {
+  const box = document.getElementById('syllabusList'); box.innerHTML = '';
+  let totalT = 0, doneT = 0;
+  BLOCKS.forEach((b, bi) => {
+    let blkDone = 0;
+    const rowsHtml = [{code:'M',name:b.m},{code:'P',name:b.p},{code:'C',name:b.c}].map(it => {
+      const checks = ['t','p','r'].map((st, si) => {
+        const k = `b${bi}_${it.code}_${st}`; totalT++; const ok = !!db.syllabus[k]; if (ok) { doneT++; blkDone++; }
+        return `<label><input type="checkbox" ${ok?'checked':''} onchange="toggleSyl('${k}')">${['T','P','R'][si]}</label>`;
+      }).join('');
+      return `<div class="syl-row"><span class="syl-subj ${it.code}">${it.code==='M'?'Maths':it.code==='P'?'Physics':'Chem'}</span><span>${escapeHtml(it.name)}</span><div class="syl-checks">${checks}</div></div>`;
+    }).join('');
+    const card = document.createElement('div'); card.className = 'syllabus-block';
+    card.innerHTML = `<h3><span>${b.name}</span><span style="color:var(--cyan);">${Math.round((blkDone/9)*100)}%</span></h3>${rowsHtml}`;
+    box.appendChild(card);
+  });
+  const pct = totalT ? Math.round((doneT/totalT)*100) : 0;
+  document.getElementById('sylOverallStat').textContent = `${pct}% mastered (T=Theory, P=PYQs, R=Revised)`;
+  document.getElementById('sylOverallBar').style.width = pct + '%';
+}
+
+function renderMockChart() {
+  const wrap = document.getElementById('mockChartWrap');
+  const pts = []; MOCKS.forEach((_, i) => { const st = db.mockStats[i]; if (st && st.score !== '' && !isNaN(Number(st.score))) pts.push({ idx: i+1, score: Math.min(200, Math.max(0, Number(st.score))) }); });
+  if (!pts.length) { wrap.innerHTML = '<div style="font-size:0.82rem;color:var(--muted);text-align:center;padding:20px;">Enter scores (/200) below to plot your progress against the 170/200 target line.</div>'; return; }
+  const W = 820, H = 210, padL = 38, padR = 18, padT = 18, padB = 26, pW = W-padL-padR, pH = H-padT-padB;
+  const xFor = i => pts.length===1 ? padL+pW/2 : padL+(i/(pts.length-1))*pW;
+  const yFor = v => padT+(1-v/200)*pH;
+  const tY = yFor(170);
+  const grid = [0,50,100,150,200].map(v => `<line x1="${padL}" y1="${yFor(v).toFixed(1)}" x2="${W-padR}" y2="${yFor(v).toFixed(1)}" stroke="#1e293b"/><text x="${padL-6}" y="${(yFor(v)+4).toFixed(1)}" fill="#64748b" font-size="10" text-anchor="end">${v}</text>`).join('');
+  const poly = pts.map((p,i) => `${xFor(i).toFixed(1)},${yFor(p.score).toFixed(1)}`).join(' ');
+  const dots = pts.map((p,i) => `<circle cx="${xFor(i).toFixed(1)}" cy="${yFor(p.score).toFixed(1)}" r="4.5" fill="${p.score>=165?'#10b981':'#3b82f6'}" stroke="#090d16" stroke-width="1.5"><title>Mock #${p.idx}: ${p.score}/200</title></circle><text x="${xFor(i).toFixed(1)}" y="${H-8}" fill="#94a3b8" font-size="9" text-anchor="middle">#${p.idx}</text>`).join('');
+  wrap.innerHTML = `<svg viewBox="0 0 ${W} ${H}" xmlns="http://www.w3.org/2000/svg">${grid}<line x1="${padL}" y1="${tY.toFixed(1)}" x2="${W-padR}" y2="${tY.toFixed(1)}" stroke="#f59e0b" stroke-width="1.5" stroke-dasharray="5,4"/><text x="${W-padR}" y="${(tY-4).toFixed(1)}" fill="#fde68a" font-size="10" text-anchor="end">Target 170</text>${pts.length>1?`<polyline fill="none" stroke="#3b82f6" stroke-width="2.5" points="${poly}"/>`:''}${dots}</svg>`;
+}
+function renderMocks() {
+  const box = document.getElementById('mockList'); box.innerHTML = ''; let done = 0, sum = 0, cnt = 0;
+  MOCKS.forEach((m, i) => {
+    const ok = !!db.mocks[i]; if (ok) done++;
+    const st = db.mockStats[i] || {score:'',pct:''};
+    if (st.score !== '' && !isNaN(Number(st.score))) { sum += Number(st.score); cnt++; }
+    const d = document.createElement('div'); d.className = 'mock-row' + (ok?' done':'');
+    d.innerHTML = `<span class="mock-title">${escapeHtml(m)}</span><div class="mock-inputs"><input type="number" min="0" max="200" placeholder="/200" value="${escapeHtml(st.score)}" onchange="saveMockStat(${i},'score',this.value)"><input type="number" min="0" max="100" step="0.01" placeholder="%ile" value="${escapeHtml(st.pct)}" onchange="saveMockStat(${i},'pct',this.value)"></div><input type="checkbox" ${ok?'checked':''} onchange="db.mocks[${i}]=!db.mocks[${i}];save();renderMocks();" style="width:18px;height:18px;accent-color:var(--green);">`;
+    box.appendChild(d);
+  });
+  document.getElementById('mockDoneNum').textContent = `${done}/44`;
+  document.getElementById('mockAvgStat').textContent = cnt ? `Avg Score: ${(sum/cnt).toFixed(1)}/200 (${cnt} scored)` : 'Avg Score: --';
+  renderMockChart();
+}
+function saveMockStat(i, f, v) { db.mockStats[i] = db.mockStats[i] || {score:'',pct:''}; db.mockStats[i][f] = v.trim(); save(); renderMocks(); }
+
+function renderWeakHeatmap() {
+  const sC = {Maths:0,Physics:0,Chemistry:0,General:0}, tC = {'Concept gap':0,'Formula slip':0,'Calculation error':0,'Time rush':0};
+  db.errors.forEach(e => { sC[sC[e.subj]!==undefined?e.subj:'General']++; if (tC[e.tag]!==undefined) tC[e.tag]++; });
+  const bRows = (o, color) => { const mx = Math.max(1, ...Object.values(o)); return Object.entries(o).map(([k,v]) => `<div class="weak-row"><span class="lbl">${k}</span><div class="track"><div class="fill" style="width:${Math.round((v/mx)*100)}%;background:${color};"></div></div><span class="cnt">${v}</span></div>`).join(''); };
+  document.getElementById('weakHeatmap').innerHTML = `<div class="weak-box"><h3>By Subject</h3>${bRows(sC,'#a855f7')}</div><div class="weak-box"><h3>By Error Type</h3>${bRows(tC,'#ef4444')}</div>`;
+}
+function addError() {
+  const inp = document.getElementById('errText'); if (!inp.value.trim()) return;
+  db.errors.unshift({ txt: inp.value.trim(), subj: document.getElementById('errSubj').value, tag: document.getElementById('errTag').value, date: todayKey });
+  inp.value = ''; save(); renderErrors();
+}
+function delError(i) { db.errors.splice(i, 1); save(); renderErrors(); }
+function renderErrors() {
+  renderWeakHeatmap();
+  const fS = document.getElementById('filterSubj').value, fT = document.getElementById('filterTag').value, fQ = document.getElementById('filterSearch').value.trim().toLowerCase();
+  const fil = db.errors.map((e,i)=>({e,i})).filter(({e}) => (fS==='ALL'||(e.subj||'General')===fS) && (fT==='ALL'||e.tag===fT) && (!fQ||e.txt.toLowerCase().includes(fQ)));
+  document.getElementById('errCountBadge').textContent = `${fil.length} / ${db.errors.length} shown`;
+  const box = document.getElementById('errList'); box.innerHTML = fil.length ? '' : '<p style="color:var(--muted);font-size:0.84rem;">No matching mistakes logged.</p>';
+  fil.forEach(({e,i}) => { const d = document.createElement('div'); d.className='err-item'; d.innerHTML=`<div><span class="badge subj">${escapeHtml(e.subj||'General')}</span><span class="badge">${escapeHtml(e.tag)}</span>${escapeHtml(e.txt)} <span style="color:var(--muted);font-size:0.72rem;">(${escapeHtml(e.date)})</span></div><button class="btn btn-m" onclick="delError(${i})">✕</button>`; box.appendChild(d); });
+  const days = db.lastAudit ? Math.floor((new Date()-new Date(db.lastAudit))/86400000) : 99;
+  document.getElementById('auditAlert').textContent = days >= 6 ? '⚠️ Mistake Notebook 6th-Day Review Due!' : `✅ Mistake Audit fresh (${6-days}d until next 6th-day review)`;
+}
+function markAuditDone() { db.lastAudit = todayKey; save(); renderErrors(); }
+
+function renderHistory() {
+  const list = document.getElementById('historyList');
+  const keys = Array.from(new Set([...Object.keys(db.slots), ...Object.keys(db.focusMins), ...db.doneDays])).sort().reverse();
+  if (!keys.length) { list.innerHTML = '<p style="color:var(--muted);font-size:0.84rem;">No history recorded yet.</p>'; return; }
+  list.innerHTML = '';
+  keys.forEach(k => {
+    const map = db.slots[k] || {};
+    const sDone = db.studyRoutine.filter(s => map[s.id]).length;
+    const rDone = db.routine.filter(r => map[r.id]).length;
+    const fH = ((db.focusMins[k]||0)/60).toFixed(1), ok = db.doneDays.includes(k), zs = db.zeroSlipDays.includes(k);
+    const r = document.createElement('div'); r.className='hist-row'; r.onclick=()=>{document.getElementById('historyDatePick').value=k;renderHistoryDetail(k);};
+    r.innerHTML = `<strong>${k}${k===todayKey?' (Today)':''}</strong><span style="color:var(--cyan);">Focus: ${fH}h</span><span style="color:#93c5fd;">Study: ${sDone}/${db.studyRoutine.length}</span><span style="color:var(--amber);">Routine: ${rDone}/${db.routine.length}</span><span style="color:${zs?'var(--green)':'var(--muted)'};">${zs?'Zero-Slip ✓':''}</span><span style="color:${ok?'var(--green)':'var(--muted)'};font-weight:700;">${ok?'Streak ✓':'No streak'}</span>`;
+    list.appendChild(r);
+  });
+  const pick = document.getElementById('historyDatePick'); if (!pick.value) pick.value = todayKey; renderHistoryDetail(pick.value);
+}
+function renderHistoryDetail(k) {
+  const map = db.slots[k] || {};
+  const sDone = db.studyRoutine.filter(s => map[s.id]);
+  const rDone = db.routine.filter(r => map[r.id]);
+  const fM = db.focusMins[k]||0, ok = db.doneDays.includes(k);
+  document.getElementById('historyDetail').innerHTML = `<strong>${escapeHtml(k)}</strong> — ${ok?'<span style="color:var(--green);">Streak Counted ✓</span>':'<span style="color:var(--muted);">Streak not logged</span>'} | <span style="color:var(--cyan);">Focused: ${(fM/60).toFixed(1)}h (${fM}m)</span><br>` +
+    `<span style="color:#93c5fd;">Study slots done (${sDone.length}/${db.studyRoutine.length}):</span> ${sDone.length ? sDone.map(s=>escapeHtml(s.time)).join(', ') : 'None'}<br>` +
+    `<span style="color:var(--amber);">Daily routine done (${rDone.length}/${db.routine.length}):</span> ${rDone.length ? rDone.map(r=>escapeHtml(r.text.split(':')[0])).join(', ') : 'None'}`;
+}
+
+function renderRules() {
+  const box = document.getElementById('ruleList'); box.innerHTML = '';
+  RULES.forEach((r,i) => { const ok=!!db.rules[i]; const l=document.createElement('label'); l.className='item'+(ok?' done':''); l.innerHTML=`<input type="checkbox" ${ok?'checked':''} onchange="db.rules[${i}]=!db.rules[${i}];save();renderRules();"><div class="txt">${escapeHtml(r)}</div>`; box.appendChild(l); });
+}
+function saveSettings() { db.minStudySlotsForStreak = parseInt(document.getElementById('minStudySlotsSel').value, 10); save(); renderSlots(); document.getElementById('settingsMsg').innerHTML = '<span style="color:var(--green);">Settings saved.</span>'; }
+function changeStudyPin() { const p = document.getElementById('newPinInput').value.trim(); if (p.length<4) { document.getElementById('settingsMsg').innerHTML='<span style="color:var(--red);">Min 4 characters.</span>'; return; } db.studyPin=p; save(); document.getElementById('newPinInput').value=''; document.getElementById('settingsMsg').innerHTML='<span style="color:var(--green);">PIN updated.</span>'; }
+function exportData() { const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([JSON.stringify(db,null,2)],{type:'application/json'})); a.download=`mhtcet_backup_${todayKey}.json`; a.click(); }
+function importData(ev) {
+  const f = ev.target.files[0]; if (!f) return; const r = new FileReader();
+  r.onload = () => { try { const p = JSON.parse(r.result); if (!p||typeof p!=='object'||Array.isArray(p)) throw new Error('Invalid JSON'); if (!confirm('Replace current tracker data?')) return; db=p; ensureSchema(); save(); init(); document.getElementById('backupMsg').innerHTML='<span style="color:var(--green);">Backup imported!</span>'; } catch(e) { document.getElementById('backupMsg').innerHTML=`<span style="color:var(--red);">Failed: ${escapeHtml(e.message)}</span>`; } ev.target.value=''; };
+  r.readAsText(f);
+}
+
+let tTotal = db.timerMins * 60, tLeft = tTotal, tId = null, tMode = 'focus', tSessionMins = db.timerMins;
+
+let audioCtx = null;
+let alarmTimerId = null;
+let activeOsc = null;
+let activeGain = null;
+let alarmPlaying = false;
+
+function setAlarmUi(playing) {
+  alarmPlaying = playing;
+  const btn = document.getElementById('stopAlarmBtn');
+  if (btn) btn.style.display = playing ? 'inline-block' : 'none';
+}
+
+function stopAlarm() {
+  if (alarmTimerId) {
+    clearTimeout(alarmTimerId);
+    alarmTimerId = null;
+  }
+  try {
+    if (activeOsc) {
+      activeOsc.stop();
+      activeOsc.disconnect();
+    }
+    if (activeGain) activeGain.disconnect();
+  } catch (e) {}
+  activeOsc = null;
+  activeGain = null;
+  setAlarmUi(false);
+}
+
+function playBeep(durationMs = 10000) {
+  if (!db.timerSound) return;
+  stopAlarm();
+
+  try {
+    const Ctx = window.AudioContext || window.webkitAudioContext;
+    if (!audioCtx) audioCtx = new Ctx();
+
+    const startAlarmNodes = () => {
+      if (!audioCtx || !db.timerSound) return;
+      const osc = audioCtx.createOscillator();
+      const gain = audioCtx.createGain();
+      osc.type = 'sawtooth';
+      gain.gain.value = 0.0001;
+
+      osc.connect(gain);
+      gain.connect(audioCtx.destination);
+      osc.start();
+
+      activeOsc = osc;
+      activeGain = gain;
+      setAlarmUi(true);
+
+      const startedAt = Date.now();
+      const pulse = () => {
+        if (!alarmPlaying || !audioCtx || !activeGain) return;
+        const elapsed = Date.now() - startedAt;
+        if (elapsed >= durationMs) {
+          stopAlarm();
+          return;
+        }
+        const now = audioCtx.currentTime;
+        const high = Math.floor(elapsed / 450) % 2 === 0;
+        activeOsc.frequency.setValueAtTime(high ? 960 : 720, now);
+        activeGain.gain.cancelScheduledValues(now);
+        activeGain.gain.setValueAtTime(0.18, now);
+        activeGain.gain.exponentialRampToValueAtTime(0.001, now + 0.38);
+        alarmTimerId = setTimeout(pulse, 450);
+      };
+      pulse();
+    };
+
+    if (audioCtx.state === 'suspended') {
+      audioCtx.resume().then(startAlarmNodes).catch(() => startAlarmNodes());
+    } else {
+      startAlarmNodes();
+    }
+  } catch (e) {
+    console.warn('Alarm failed:', e);
+    setAlarmUi(false);
+  }
+}
+
+function sendTimerNotification(title, body) {
+  if (!db.timerNotify || !('Notification' in window)) return;
+  if (Notification.permission === 'granted') {
+    try { new Notification(title, { body }); } catch (e) { console.warn('Notify failed:', e); }
+  }
+}
+
+function toggleNotifyOpt(chk) {
+  if (chk.checked && 'Notification' in window && Notification.permission === 'default') Notification.requestPermission().then(p => { db.timerNotify = (p === 'granted'); chk.checked = db.timerNotify; save(); });
+  else { db.timerNotify = chk.checked; save(); }
+}
+function saveTimerOpts() { db.timerSound = document.getElementById('optSound').checked; db.timerAutoSwitch = document.getElementById('optAutoSwitch').checked; save(); }
+function fmtT(s) { const h = Math.floor(s / 3600), m = String(Math.floor((s % 3600) / 60)).padStart(2, '0'), sec = String(s % 60).padStart(2, '0'); return h > 0 ? `${h}:${m}:${sec}` : `${m}:${sec}`; }
+function renderTimer() { const d = document.getElementById('tDisp'); d.textContent = fmtT(tLeft); d.classList.toggle('break-mode', tMode === 'break'); }
+function stopTimer() { clearInterval(tId); tId = null; stopAlarm(); document.getElementById('tToggleBtn').textContent = 'Start'; }
+function setCustomTimer(mins, label, mode = 'focus') {
+  stopTimer(); tMode = mode; tSessionMins = mins; db.timerMins = mins; save(); tTotal = mins * 60; tLeft = tTotal;
+  document.getElementById('timerLabel').textContent = label || `${mins} min ${mode === 'break' ? 'Break' : 'Focus'}`; renderTimer();
+}
+function applyCustomMins() { const v = parseInt(document.getElementById('customMins').value, 10); if (v >= 1 && v <= 300) setCustomTimer(v, `${v} min Custom`, 'focus'); }
+function toggleTimer() {
+  if (tId) { stopTimer(); document.getElementById('tToggleBtn').textContent = 'Resume'; return; }
+  // Unlock AudioContext on user gesture
+  try {
+    const Ctx = window.AudioContext || window.webkitAudioContext;
+    if (!audioCtx) audioCtx = new Ctx();
+    if (audioCtx.state === 'suspended') audioCtx.resume();
+  } catch (e) {}
+  document.getElementById('tToggleBtn').textContent = 'Pause';
+  tId = setInterval(() => {
+    if (tLeft > 0) { tLeft--; renderTimer(); }
+    else {
+      stopTimer(); playBeep(10000); if (tMode === 'focus') addFocusMinutes(tSessionMins);
+      if (db.timerAutoSwitch) {
+        if (tMode === 'focus') { sendTimerNotification('Focus Complete!', `+${tSessionMins}m logged! Starting 5m break.`); setCustomTimer(5, '5m Auto Break', 'break'); toggleTimer(); }
+        else { sendTimerNotification('Break Over!', 'Ready for next 35m block.'); setCustomTimer(35, '35m Focus Block', 'focus'); }
+      } else { sendTimerNotification(tMode === 'focus' ? 'Focus Complete!' : 'Break Over!', tMode === 'focus' ? `+${tSessionMins}m logged.` : 'Ready for next block.'); }
+    }
+  }, 1000);
+}
+function resetTimer() { stopTimer(); tLeft = tTotal; renderTimer(); }
+
+document.addEventListener('keydown', e => {
+  const tag = (e.target.tagName || '').toLowerCase();
+  if (tag === 'input' || tag === 'textarea' || tag === 'select') return;
+  if (e.code === 'Space') { e.preventDefault(); toggleTimer(); }
+  else if (e.key === 'r' || e.key === 'R') resetTimer();
+  else if (['1','2','3','4','5','6'].includes(e.key)) {
+    const idx = parseInt(e.key, 10) - 1;
+    const tabs = document.querySelectorAll('.tab');
+    const names = ['today', 'syllabus', 'mocks', 'errors', 'history', 'rules'];
+    if (tabs[idx]) openTab(names[idx], tabs[idx]);
+  }
+});
+
+function init() {
+  document.getElementById('todayDateBadge').textContent = `Date: ${todayKey}`;
+  document.getElementById('optSound').checked = db.timerSound;
+  document.getElementById('optAutoSwitch').checked = db.timerAutoSwitch;
+  document.getElementById('optNotify').checked = db.timerNotify;
+  document.getElementById('minStudySlotsSel').value = String(db.minStudySlotsForStreak);
+  document.getElementById('tomorrowTaskInput').value = db.tomorrowTask;
+  renderCountdowns(); loadTimes(); setDay(curDay);
+  setCustomTimer(db.timerMins, `${db.timerMins} min Focus`, 'focus');
+  updateStudyLockUI(); renderSlots(); renderFocusStat(); renderZeroSlip(); renderStreak();
+  renderSyllabus(); renderMocks(); renderErrors(); renderRules(); applyCollapsedState();
+  setInterval(checkDailyRollover, 60000);
+}
+init();
+</script>
+</body>
+</html>
